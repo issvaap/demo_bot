@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Запись по ссылке — запись к мастеру</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet"><style>/* VOICE everyday tool: quick, warm, trustworthy
+   IDEA a booking slip: one master's page, a strip of days and a grid of time chips
+   PICTURE the master's coloured header card over the day strip and times; on the start page, a mock of that page
+   COLOUR white ground, near-black ink, tangerine accent, soft tangerine tint; night is ink-black with the same accent
+   TYPE Unbounded for titles and numbers + Onest for text
+   LAYOUT one 560px column on every screen, tabs pinned to the bottom */
+:root{--bg:#fff;--surface:#f3f3f5;--line:#e2e2e8;--ink:#141416;--muted:#66666f;--acc:#ec4e14;--acc-2:#ff7a45;--acc-soft:#fff0e8;--on-acc:#fff;--bad:#c2362b;--shadow:0 1px 0 #0000000a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111113;--surface:#1c1c20;--line:#2e2e35;--ink:#f3f3f5;--muted:#a0a0aa;--acc:#ff6a33;--acc-2:#ff8a5b;--acc-soft:#3a2018;--bad:#ff7d72;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111113;--surface:#1c1c20;--line:#2e2e35;--ink:#f3f3f5;--muted:#a0a0aa;--acc:#ff6a33;--acc-2:#ff8a5b;--acc-soft:#3a2018;--bad:#ff7d72;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1,h2,.stats b,.day b,.t-time,.when b{font-family:Unbounded,Onest,system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(24px,6.4vw,30px);font-weight:600;line-height:1.12}
+h2{font-size:17px;font-weight:600;line-height:1.25}
+h3{font-size:16px;font-weight:600}
+a{color:var(--acc)}
+.wrap{max-width:560px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+body.has-nav .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.center{text-align:center}
+.opt{font-weight:400;color:var(--muted);font-size:13px}
+.page-title{margin:6px 0 16px}
+.sub-title{margin:28px 0 12px}
+.block{margin-top:24px}
+.block>h2{margin-bottom:10px}
+.card{background:var(--surface);border-radius:18px;padding:14px}
+.note{background:var(--acc-soft);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+
+/* шапка мастера */
+.head{background:var(--acc);color:var(--on-acc);border-radius:24px;padding:20px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
+.head h1{color:inherit}
+.head-text p{opacity:.9;font-weight:500}
+.head .addr,.head .about{grid-column:1/-1;font-size:15px}
+.head .addr{margin-top:8px;padding-top:12px;border-top:1px solid #ffffff40;font-weight:500}
+.head .about{opacity:.92}
+.ava{width:60px;height:60px;border-radius:50%;background:var(--on-acc);color:var(--acc);display:grid;place-items:center;font:600 20px Unbounded,Onest,sans-serif;flex:none}
+.ava.sm{width:48px;height:48px;font-size:16px;background:var(--acc);color:var(--on-acc)}
+.ava.xs{width:34px;height:34px;font-size:12px}
+
+/* услуги */
+.services{display:grid;gap:8px}
+.svc{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n p" "m p";align-items:center;text-align:left;gap:0 12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg)}
+.svc-name{grid-area:n;font-weight:600}
+.svc-meta{grid-area:m;color:var(--muted);font-size:14px}
+.svc b{grid-area:p;white-space:nowrap;font-variant-numeric:tabular-nums}
+.svc.on{border-color:var(--acc);background:var(--acc-soft);box-shadow:inset 0 0 0 1px var(--acc)}
+
+/* дни и время */
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 66px;scroll-snap-align:start;display:grid;justify-items:center;gap:0;padding:8px 4px 10px;border:1.5px solid var(--line);border-radius:18px;background:var(--bg);font-size:13px;color:var(--muted);position:relative}
+.day b{font-size:22px;font-weight:600;color:var(--ink);line-height:1.2}
+.day i{font-style:normal;font-size:11px;font-weight:600;margin-top:4px;padding:0 7px;border-radius:9px;background:var(--surface);color:var(--muted)}
+.day.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.day.on b{color:var(--bg)}
+.day.on i{background:var(--acc);color:var(--on-acc)}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:6px 0 8px}
+.chip{min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-variant-numeric:tabular-nums;display:grid;place-items:center;line-height:1.1;padding:4px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.chip.busy{background:var(--surface);border-color:transparent;color:var(--muted);font-size:14px}
+.chip.busy small{font-size:11px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.chip.busy.sel{background:var(--acc-soft);color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{min-height:40px;border:0;border-radius:10px;background:none;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.edit{margin:4px 0 8px;border:1.5px solid var(--acc);display:grid;gap:10px}
+.edit .two label{margin-bottom:0}
+.edit .actions{margin-top:0}
+.edit .primary{width:auto;flex:1 1 180px;min-height:46px}
+.chip.armed{border-color:var(--bad);color:var(--bad);font-size:13px}
+
+/* формы */
+label{display:grid;gap:6px;font-weight:600;font-size:14px;margin-bottom:12px}
+input,select,textarea{width:100%;min-height:48px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;font-weight:400}
+textarea{resize:vertical;min-height:72px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none}
+.form{display:grid}
+.form>label:last-of-type{margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+fieldset{border:0;padding:0;margin:4px 0 14px;display:grid;gap:8px}
+legend{font-weight:600;font-size:14px;margin-bottom:6px;padding:0}
+.svc-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.svc-row>input{grid-column:1/-1}
+.svc-row input{padding:10px;min-height:44px}
+.suf{position:relative;display:block}
+.suf input{padding-right:42px}
+.suf i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-size:14px;pointer-events:none}
+label>span:first-child{display:block}
+.x{width:40px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:22px}
+.x:hover:not(:disabled){background:var(--bg);color:var(--bad)}
+
+/* кнопки */
+.primary{width:100%;min-height:52px;border:0;border-radius:16px;background:var(--acc);color:var(--on-acc);font-weight:700;padding:12px 16px}
+.primary:hover:not(:disabled){filter:brightness(1.06)}
+.primary.inv{background:var(--on-acc);color:var(--acc);min-height:48px}
+.ghost{min-height:44px;border:1.5px solid var(--line);border-radius:14px;background:transparent;padding:8px 14px;font-weight:600}
+.ghost.danger{color:var(--bad)}
+.ghost.armed,.ghost.danger.armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.link{border:0;background:none;padding:6px 0;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:36px}
+.link.light{color:var(--on-acc)}
+#f-book .primary{margin-top:4px}
+#f-book .small{margin-top:8px}
+
+/* записи */
+.booking{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;margin-bottom:8px}
+.when{display:grid;align-content:start;gap:2px}
+.when b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.when span{font-size:13px;color:var(--muted)}
+.what p{font-size:15px}
+.quote{margin-top:6px;padding-left:10px;border-left:3px solid var(--acc);font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px}
+.day-h{font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.day-h span{font:500 13px Onest,system-ui,sans-serif;color:var(--muted);text-transform:none;letter-spacing:0}
+.cab-head{display:flex;gap:12px;align-items:center;margin:4px 0 16px}
+.cab-head h1{font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--surface);border-radius:16px;padding:12px;display:grid;gap:2px}
+.stats div:first-child{background:var(--acc);color:var(--on-acc)}
+.stats b{font-size:26px;font-weight:600;line-height:1.1}
+.stats span{font-size:12px;line-height:1.3;opacity:.85}
+
+/* ссылка */
+.share{background:var(--acc);color:var(--on-acc);border-radius:24px;padding:18px;display:grid;gap:12px}
+.share p{font-size:15px}
+.link-field{background:#00000026;border:0;color:var(--on-acc);font-weight:600;font-size:15px;text-overflow:ellipsis}
+.share .link{justify-self:start}
+
+/* успех */
+.done{display:grid;gap:14px;justify-items:center;padding-top:10px}
+.tick{width:72px;height:72px;border-radius:50%;background:var(--acc);color:var(--on-acc);display:grid;place-items:center}
+.tick svg{width:40px;height:40px}
+.ticket{width:100%;background:var(--surface);border-radius:20px;padding:18px;display:grid;gap:4px;text-align:center;border-top:6px solid var(--acc)}
+.t-when{font-weight:600}
+.t-time{font-size:44px;font-weight:600;line-height:1.1}
+.t-time span{font:600 14px Onest,system-ui,sans-serif;color:var(--muted);letter-spacing:0}
+.done .primary,.done .ghost{width:100%}
+
+/* старт */
+.intro{display:grid;gap:12px;margin-top:4px}
+.intro>p{color:var(--muted)}
+.mock{background:var(--acc);border-radius:24px;padding:16px;display:grid;gap:12px;color:var(--on-acc);margin-top:4px}
+.mock-head{display:flex;gap:10px;align-items:center}
+.mock-head div:last-child{display:grid;line-height:1.25}
+.mock-head span{font-size:13px;opacity:.85}
+.mock-link{background:#00000026;border-radius:12px;padding:9px 12px;font-weight:600;font-size:14px}
+.mock-days,.mock-times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mock{pointer-events:none;user-select:none}
+.mock-days span{background:#fff;color:#66666f;border-radius:14px;padding:6px 0;display:grid;justify-items:center;font-size:12px}
+.mock-days b{font:600 18px Unbounded,Onest,sans-serif;color:#141416}
+.mock-days .on{background:#141416;color:#fff}
+.mock-days .on b{color:#fff}
+.mock-times span{background:#fff;color:#141416;border-radius:12px;padding:9px 0;text-align:center;font-weight:600;font-size:14px}
+.mock-times .on{background:#141416;color:#fff}
+.mock-cap{font-size:13px;color:var(--muted);text-align:center;margin-top:-4px}
+.mock-times .off{opacity:.45;text-decoration:line-through}
+
+.empty{border:1.5px dashed var(--line);border-radius:18px;padding:22px 18px;display:grid;gap:8px;margin-top:8px}
+.empty p{color:var(--muted)}
+.empty .primary{margin-top:6px}
+
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;background:var(--bg);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+nav button{flex:1;max-width:150px;min-height:44px;border:0;border-radius:12px;background:none;color:var(--muted);font-weight:600;font-size:14px}
+nav button[aria-current]{background:var(--acc-soft);color:var(--acc)}
+#toast{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-weight:500;font-size:15px;box-shadow:0 8px 24px #0003}
+@media (max-width:380px){.stats b{font-size:22px}.booking{grid-template-columns:62px minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+#demobar{position:sticky;top:0;z-index:10;background:#141416;color:#f3f3f5;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));font-size:14px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#141416;z-index:11}
+#demobar{top:env(safe-area-inset-top,0px)}
+.db-row{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.db-tag{font-weight:700;color:#ff8a5b}
+.db-title{font-weight:600;color:#f3f3f5}
+.db-seg{display:flex;flex-wrap:wrap;gap:4px;background:#ffffff14;border-radius:12px;padding:3px}
+.db-seg button,.db-inbox,.db-reset{border:0;border-radius:9px;background:none;color:#d0d0d6;min-height:36px;padding:4px 10px;font-weight:600;font-size:14px}
+.db-seg button[aria-pressed=true]{background:#f3f3f5;color:#141416}
+.db-inbox{background:#ffffff14;position:relative}
+.db-inbox i{font-style:normal;background:#ff6a33;color:#fff;border-radius:9px;padding:0 6px;margin-left:6px;font-size:12px}
+.db-reset{margin-left:auto;color:#9a9aa3;text-decoration:underline;text-underline-offset:3px}
+.db-hint{max-width:760px;margin:6px auto 0;color:#a0a0aa;font-size:13px}
+.db-panel{max-width:560px;margin:10px auto 2px;display:grid;gap:8px;max-height:55vh;overflow:auto}
+.db-cap{color:#a0a0aa;font-size:13px}
+.db-msg{background:#2a2a31;border-radius:14px 14px 14px 4px;padding:10px 12px;white-space:pre-wrap;font-size:14px;line-height:1.45}
+.db-msg span{display:block;text-align:right;font-size:11px;color:#8a8a93;margin-top:2px}
+</style></head><body><div id="demobar"></div>
+<div class="wrap"><main id="view" aria-live="polite"><p class="muted">Загружаем…</p></main></div>
+<nav id="nav" aria-label="Разделы" hidden></nav>
+<div id="toast" role="status" hidden></div>
+<script>// Логика записи: общая для сервера (Node) и демо в браузере.
+// Всё время хранится в миллисекундах UTC, показывается по Москве.
+(function (root) {
+  const MSK_OFFSET = 3 * 3600e3;
+  const DAY = 864e5;
+  const MIN_LEAD = 15 * 60e3;       // записаться можно не позже чем за 15 минут
+  const SHOW_PAST = 2 * 3600e3;     // мастер видит записи, начавшиеся до 2 часов назад
+  const MAX_AHEAD = 120 * DAY;      // окна не дальше чем на 120 дней вперёд
+  const MAX_SLOTS = 800;            // будущих окон на одного мастера
+  const MAX_CLIENT_BOOKINGS = 3;    // активных записей одного клиента к одному мастеру
+
+  class BookingError extends Error {
+    constructor(message, code = 400) { super(message); this.code = code; }
+  }
+
+  function mskTs(date, hhmm) {
+    const [y, m, d] = date.split('-').map(Number);
+    const [h, mi] = hhmm.split(':').map(Number);
+    return Date.UTC(y, m - 1, d, h, mi) - MSK_OFFSET;
+  }
+  const fmt = (ts, o) => new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', ...o }).format(ts);
+  const when = ts => fmt(ts, { weekday: 'short', day: 'numeric', month: 'long' }) + ' в ' + fmt(ts, { hour: '2-digit', minute: '2-digit' });
+  const rub = p => new Intl.NumberFormat('ru-RU').format(p) + ' ₽';
+
+  function text(v, max, min, message) {
+    const s = typeof v === 'string' ? v.trim() : '';
+    if (s.length < min || s.length > max) throw new BookingError(message);
+    return s;
+  }
+
+  function create(state, opts = {}) {
+    state.masters ??= []; state.slots ??= []; state.bookings ??= []; state.seq ??= 1;
+    const now = opts.now || (() => Date.now());
+    const rand = opts.rand || Math.random;
+    const linkFor = opts.linkFor || (slug => slug);
+
+    const nextId = () => state.seq++;
+    const ownMaster = u => state.masters.find(m => m.owner === u.id);
+    const masterById = id => state.masters.find(m => m.id === id);
+    const isActive = b => b.status === 'active';
+    const bookingOf = slotId => state.bookings.find(b => b.slot === slotId && isActive(b));
+
+    function newSlug() {
+      const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+      let s;
+      do { s = ''; for (let i = 0; i < 7; i++) s += abc[Math.floor(rand() * abc.length)]; }
+      while (state.masters.some(m => m.slug === s));
+      return s;
+    }
+
+    function cleanProfile(p) {
+      const name = text(p?.name, 60, 2, 'Укажите имя: от 2 до 60 символов.');
+      const specialty = text(p?.specialty, 60, 2, 'Укажите, чем вы занимаетесь.');
+      const address = text(p?.address ?? '', 120, 0, 'Адрес — до 120 символов.');
+      const about = text(p?.about ?? '', 400, 0, 'Описание — до 400 символов.');
+      if (!Array.isArray(p?.services) || p.services.length < 1 || p.services.length > 12)
+        throw new BookingError('Добавьте от 1 до 12 услуг.');
+      const services = p.services.map(s => {
+        const name = text(s?.name, 60, 2, 'Название услуги: от 2 до 60 символов.');
+        const price = Math.round(Number(s?.price));
+        const duration = Math.round(Number(s?.duration));
+        if (!Number.isFinite(price) || price < 0 || price > 1e6) throw new BookingError(`Проверьте цену у «${name}».`);
+        if (!Number.isFinite(duration) || duration < 10 || duration > 600) throw new BookingError(`Длительность «${name}» — от 10 до 600 минут.`);
+        return { name, price, duration };
+      });
+      return { name, specialty, address, about, services };
+    }
+
+    const publicProfile = m => ({
+      slug: m.slug, name: m.name, specialty: m.specialty, address: m.address,
+      about: m.about, services: m.services,
+    });
+
+    function getState(u, slug) {
+      const t = now();
+      const own = ownMaster(u);
+      let cabinet = null;
+      if (own) {
+        const slots = state.slots
+          .filter(s => s.master === own.id && s.start > t - SHOW_PAST)
+          .sort((a, b) => a.start - b.start)
+          .map(s => {
+            const b = bookingOf(s.id);
+            return {
+              id: s.id, start: s.start,
+              booking: b ? { id: b.id, clientName: b.clientName, phone: b.phone, comment: b.comment, service: b.service } : null,
+            };
+          });
+        cabinet = { ...publicProfile(own), link: linkFor(own.slug), slots };
+      }
+      let view = null;
+      if (slug) {
+        const m = state.masters.find(x => x.slug === slug);
+        if (!m) view = { missing: true };
+        else view = {
+          ...publicProfile(m),
+          own: m.owner === u.id,
+          slots: state.slots
+            .filter(s => s.master === m.id && s.start > t + MIN_LEAD && !bookingOf(s.id))
+            .sort((a, b) => a.start - b.start)
+            .map(s => ({ id: s.id, start: s.start })),
+        };
+      }
+      const myBookings = state.bookings
+        .filter(b => b.client === u.id && isActive(b))
+        .map(b => {
+          const s = state.slots.find(x => x.id === b.slot);
+          const m = masterById(b.master);
+          return s && m && s.start > t - SHOW_PAST ? {
+            id: b.id, start: s.start, service: b.service,
+            masterName: m.name, masterSlug: m.slug, specialty: m.specialty, address: m.address,
+          } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.start - b.start);
+      return { me: { id: u.id, name: u.name || '' }, cabinet, view, myBookings };
+    }
+
+    function saveProfile(u, p) {
+      const data = cleanProfile(p);
+      const own = ownMaster(u);
+      if (own) { Object.assign(own, data); return { slug: own.slug, created: false }; }
+      const m = { id: nextId(), owner: u.id, slug: newSlug(), created: now(), ...data };
+      state.masters.push(m);
+      return { slug: m.slug, created: true };
+    }
+
+    function addSlots(u, p) {
+      const m = ownMaster(u);
+      if (!m) throw new BookingError('Сначала создайте профиль.', 403);
+      const date = typeof p?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : null;
+      const tm = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+      if (!date) throw new BookingError('Выберите дату.');
+      if (!tm(p.from) || !tm(p.to)) throw new BookingError('Укажите время начала и конца.');
+      const step = Math.round(Number(p.step));
+      const repeat = Math.round(Number(p.repeat || 0));
+      if (!(step >= 15 && step <= 240)) throw new BookingError('Шаг — от 15 до 240 минут.');
+      if (!(repeat >= 0 && repeat <= 8)) throw new BookingError('Повтор — не больше 8 недель.');
+      const a = mskTs(date, p.from), b = mskTs(date, p.to);
+      if (b - a < step * 60e3) throw new BookingError('Промежуток короче одного окна.');
+      const t = now();
+      const future = state.slots.filter(s => s.master === m.id && s.start > t).length;
+      let added = 0;
+      for (let w = 0; w <= repeat; w++) {
+        for (let s = a + w * 7 * DAY; s + step * 60e3 <= b + w * 7 * DAY; s += step * 60e3) {
+          if (s <= t + MIN_LEAD || s > t + MAX_AHEAD) continue;
+          if (state.slots.some(x => x.master === m.id && x.start === s)) continue;
+          if (future + added >= MAX_SLOTS) throw new BookingError('Слишком много окон. Удалите лишние.');
+          state.slots.push({ id: nextId(), master: m.id, start: s });
+          added++;
+        }
+      }
+      if (!added) throw new BookingError('Новых окон нет: время уже прошло или такие окна есть.');
+      return { added };
+    }
+
+    function parseWhen(p) {
+      const date = typeof p?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : null;
+      if (!date) throw new BookingError('Выберите дату.');
+      if (!(typeof p.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.time))) throw new BookingError('Укажите время.');
+      const s = mskTs(date, p.time), t = now();
+      if (s <= t + MIN_LEAD) throw new BookingError('Это время уже прошло или наступит меньше чем через 15 минут.');
+      if (s > t + MAX_AHEAD) throw new BookingError('Окна можно открывать не дальше чем на 120 дней вперёд.');
+      return s;
+    }
+
+    function addSlot(u, p) {
+      const m = ownMaster(u);
+      if (!m) throw new BookingError('Сначала создайте профиль.', 403);
+      const s = parseWhen(p);
+      if (state.slots.some(x => x.master === m.id && x.start === s)) throw new BookingError('Такое окно уже есть.', 409);
+      if (state.slots.filter(x => x.master === m.id && x.start > now()).length >= MAX_SLOTS) throw new BookingError('Слишком много окон. Удалите лишние.');
+      const id = nextId();
+      state.slots.push({ id, master: m.id, start: s });
+      return { id };
+    }
+
+    function moveSlot(u, p) {
+      const m = ownMaster(u);
+      const slot = m && state.slots.find(x => x.id === p?.slot && x.master === m.id);
+      if (!slot) throw new BookingError('Окно не найдено.', 404);
+      if (slot.start <= now()) throw new BookingError('Это окно уже прошло.', 409);
+      const s = parseWhen(p);
+      if (s === slot.start) return { ok: true, booked: false };
+      if (state.slots.some(x => x.master === m.id && x.id !== slot.id && x.start === s)) throw new BookingError('На это время уже есть другое окно.', 409);
+      const old = slot.start;
+      slot.start = s;
+      const b = bookingOf(slot.id);
+      const notify = b ? [{ to: b.client, text: `🔁 Мастер ${m.name} перенёс(ла) вашу запись: ${when(old)} → ${when(s)} (МСК).\nЕсли новое время не подходит, отмените запись в «Мои записи» или напишите мастеру.` }] : [];
+      return { ok: true, booked: !!b, notify };
+    }
+
+    function removeSlot(u, p) {
+      const m = ownMaster(u);
+      const i = state.slots.findIndex(s => s.id === p?.slot && m && s.master === m.id);
+      if (i < 0) throw new BookingError('Окно не найдено.', 404);
+      if (bookingOf(state.slots[i].id)) throw new BookingError('На это окно уже записались. Сначала отмените запись.', 409);
+      state.slots.splice(i, 1);
+      state.bookings = state.bookings.filter(b => b.slot !== p.slot);
+      return { ok: true };
+    }
+
+    function book(u, p) {
+      const s = state.slots.find(x => x.id === p?.slot);
+      const m = s && masterById(s.master);
+      if (!s || !m || s.start <= now() + MIN_LEAD) throw new BookingError('Это время уже недоступно.', 409);
+      if (bookingOf(s.id)) throw new BookingError('Это время только что заняли. Выберите другое.', 409);
+      if (m.owner === u.id) throw new BookingError('Это ваша страница: к себе записаться нельзя.', 403);
+      const service = m.services[Number.isInteger(p.service) ? p.service : -1];
+      if (!service) throw new BookingError('Выберите услугу.');
+      const clientName = text(p.name, 60, 2, 'Как вас зовут? От 2 до 60 символов.');
+      const phone = text(p.phone ?? '', 30, 0, 'Проверьте телефон.');
+      if (phone && !/^[+\d][\d\s()\-]{5,}$/.test(phone)) throw new BookingError('Проверьте телефон.');
+      const comment = text(p.comment ?? '', 300, 0, 'Комментарий — до 300 символов.');
+      const mine = state.bookings.filter(b => b.client === u.id && b.master === m.id && isActive(b)
+        && (state.slots.find(x => x.id === b.slot)?.start ?? 0) > now()).length;
+      if (mine >= MAX_CLIENT_BOOKINGS) throw new BookingError(`К одному мастеру — не больше ${MAX_CLIENT_BOOKINGS} будущих записей.`, 409);
+      const b = {
+        id: nextId(), slot: s.id, master: m.id, client: u.id, clientName, phone, comment,
+        service: { ...service }, status: 'active', created: now(),
+      };
+      state.bookings.push(b);
+      const notify = [
+        { to: m.owner, text: `🆕 Новая запись: ${when(s.start)} (МСК)\n${clientName} · ${service.name}, ${rub(service.price)}`
+          + (phone ? `\nТелефон: ${phone}` : '') + (comment ? `\nКомментарий: ${comment}` : '') },
+        { to: u.id, text: `✅ Вы записаны к мастеру ${m.name}\n${when(s.start)} (МСК)\n${service.name} · ${rub(service.price)}`
+          + (m.address ? `\nАдрес: ${m.address}` : '') },
+      ];
+      return { booking: { id: b.id, start: s.start, service: b.service, masterName: m.name, address: m.address }, notify };
+    }
+
+    function cancel(u, p) {
+      const b = state.bookings.find(x => x.id === p?.id && isActive(x));
+      const s = b && state.slots.find(x => x.id === b.slot);
+      const m = b && masterById(b.master);
+      if (!b || !s || !m) throw new BookingError('Запись не найдена.', 404);
+      const by = b.client === u.id ? 'client' : m.owner === u.id ? 'master' : null;
+      if (!by) throw new BookingError('Нет доступа к этой записи.', 403);
+      if (s.start <= now()) throw new BookingError('Эта запись уже началась или прошла.', 409);
+      b.status = by === 'client' ? 'cancelled_by_client' : 'cancelled_by_master';
+      const notify = by === 'client'
+        ? [{ to: m.owner, text: `❌ ${b.clientName} отменил(а) запись на ${when(s.start)} (МСК). Окно снова свободно.` }]
+        : [{ to: b.client, text: `⚠️ Мастер ${m.name} отменил(а) вашу запись на ${when(s.start)} (МСК). Можно выбрать другое время по той же ссылке.` }];
+      return { ok: true, notify };
+    }
+
+    return { getState, saveProfile, addSlots, addSlot, moveSlot, removeSlot, book, cancel };
+  }
+
+  const api = { create, BookingError, mskTs, when, rub, DAY };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.BookingCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>window.DEMO_MODE="client"</script><script>// Демо без сервера и Telegram: та же логика core.js, данные в памяти браузера.
+// window.DEMO_SOLO = true — «чистый» режим: только новый мастер и его клиент, без примеров,
+// данные сохраняются в браузере между открытиями.
+window.DEMO = (() => {
+  const Core = window.BookingCore;
+  const SOLO = !!window.DEMO_SOLO;
+  const CLIENT_ONLY = window.DEMO_MODE === 'client'; // только страница записи глазами клиента
+  const STORE = 'zapis-solo-v1';
+  const people = SOLO ? {
+    newbie: { id: 'u_master', name: '', label: 'Я мастер', hint: 'Создайте кабинет, откройте окна и получите свою ссылку для клиентов.' },
+    client: { id: 'u_client', name: '', label: 'Как видит клиент', hint: 'Так вашу страницу видит клиент, открывший ссылку. Попробуйте записаться.' },
+  } : {
+    anya: { id: 'u_anya', name: 'Аня Соколова', label: 'Мастер Аня', hint: 'Готовый кабинет мастера: записи, окна, ссылка.' },
+    newbie: { id: 'u_dima', name: 'Дима Орлов', label: 'Новый мастер', hint: 'Мастер без кабинета: создайте профиль и получите свою ссылку.' },
+    client: { id: 'u_kate', name: 'Катя', label: 'Клиент Катя', hint: 'Клиент открыл ссылку мастера в Telegram.' },
+  };
+  let state, core, who, clientSlug, anyaSlug, inbox, seen;
+
+  const mskDate = ts => new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .format(ts).split('.').reverse().join('-');
+
+  function deliver(notify = []) {
+    for (const n of notify) (inbox[n.to] ||= []).unshift({ text: n.text, at: Date.now() });
+  }
+  const linkFor = slug => `https://t.me/zapis_demo_bot?start=m_${slug}`;
+  const masterSlug = () => state.masters.find(m => m.owner === people.newbie.id)?.slug || '';
+  function save() {
+    if (!SOLO) return;
+    try { localStorage.setItem(STORE, JSON.stringify({ state, inbox, seen, who })); } catch {}
+  }
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORE) || 'null');
+      if (!d?.state) return false;
+      state = d.state; inbox = d.inbox || {}; seen = d.seen || {};
+      core = Core.create(state, { linkFor });
+      who = d.who === 'client' && masterSlug() ? 'client' : 'newbie'; clientSlug = masterSlug();
+      return true;
+    } catch { return false; }
+  }
+  function seed() {
+    state = {}; inbox = {}; seen = {};
+    core = Core.create(state, { linkFor });
+    if (SOLO) { who = 'newbie'; clientSlug = ''; save(); return; }
+    anyaSlug = core.saveProfile(people.anya, {
+      name: 'Аня Соколова', specialty: 'Маникюр и уход за руками',
+      address: 'м. Пионерская, Коломяжский пр., 20 · домофон 14',
+      about: 'Аккуратное покрытие, которое держится 3–4 недели. Стерильные инструменты, работаю одна в своём кабинете.',
+      services: [
+        { name: 'Маникюр с покрытием', price: 2200, duration: 90 },
+        { name: 'Маникюр без покрытия', price: 1400, duration: 60 },
+        { name: 'Снятие и укрепление', price: 800, duration: 30 },
+      ],
+    }).slug;
+    const day = 864e5;
+    for (let i = 0; i < 9; i++) {
+      const date = mskDate(Date.now() + i * day);
+      if (new Date(date + 'T12:00:00Z').getUTCDay() === 0) continue;
+      try { core.addSlots(people.anya, { date, from: '10:00', to: '20:00', step: 120 }); } catch {}
+    }
+    const free = () => core.getState(people.client, anyaSlug).view.slots;
+    const clients = [
+      { id: 'u_m', name: 'Марина Котова', phone: '+7 921 555-01-12', comment: 'Хочу нюд, как в прошлый раз', svc: 0, pick: 1 },
+      { id: 'u_o', name: 'Оля', phone: '', comment: '', svc: 1, pick: 3 },
+      { id: 'u_v', name: 'Вика Белова', phone: '+7 911 555-42-08', comment: '', svc: 0, pick: 6 },
+      { id: 'u_s', name: 'Света', phone: '', comment: 'Нужно снять гель', svc: 2, pick: 9 },
+    ];
+    for (const c of clients) {
+      const s = free()[c.pick]; if (!s) continue;
+      deliver(core.book({ id: c.id, name: c.name }, { slot: s.id, service: c.svc, name: c.name, phone: c.phone, comment: c.comment }).notify);
+    }
+    who = 'client'; clientSlug = anyaSlug;
+  }
+
+  async function api(path, body) {
+    await new Promise(r => setTimeout(r, 120));
+    const u = people[who];
+    const [route, query] = path.split('?');
+    try {
+      let res;
+      if (route === 'state') res = core.getState(u, new URLSearchParams(query || '').get('m') || '');
+      else if (route === 'profile') res = core.saveProfile(u, body);
+      else if (route === 'slots/add') res = core.addSlots(u, body);
+      else if (route === 'slots/one') res = core.addSlot(u, body);
+      else if (route === 'slots/move') res = core.moveSlot(u, body);
+      else if (route === 'slots/remove') res = core.removeSlot(u, body);
+      else if (route === 'book') res = core.book(u, body);
+      else if (route === 'cancel') res = core.cancel(u, body);
+      else throw Error('Неизвестный запрос');
+      const { notify, ...out } = res;
+      if (notify?.length) { deliver(notify); bar(); }
+      if (route !== 'state') save();
+      return JSON.parse(JSON.stringify(out));
+    } catch (e) { throw Error(e.message); }
+  }
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let open = false, resetArmed = false, resetTimer, note = '';
+  function bar() {
+    const el = document.getElementById('demobar'); if (!el) return;
+    const mine = inbox[people[who].id] || [];
+    const unread = mine.length - (seen[who] || 0);
+    if (open) seen[who] = mine.length;
+    el.innerHTML = `<div class="db-row">
+        <span class="db-tag">Демо</span>
+        ${CLIENT_ONLY ? '<span class="db-title">Вы — клиент, который открыл ссылку мастера</span>' : `<div class="db-seg" role="group" aria-label="Смотреть как">${Object.entries(people).map(([k, p]) =>
+          `<button data-demo="${k}" aria-pressed="${k === who}">${p.label}</button>`).join('')}</div>`}
+        <button class="db-inbox" data-demo-inbox aria-expanded="${open}">Чат с ботом${unread > 0 && !open ? `<i>${unread}</i>` : ''}</button>
+        <button class="db-reset" data-demo-reset>${resetArmed ? 'Точно сбросить всё?' : 'Сбросить'}</button>
+      </div>
+      <p class="db-hint">${note || (CLIENT_ONLY ? 'Выберите услугу и время, запишитесь, потом загляните в «Чат с ботом» и «Мои записи».' : people[who].hint)}</p>
+      ${open ? `<div class="db-panel"><p class="db-cap">Так бот напишет в Telegram пользователю «${esc(people[who].label)}»</p>
+        ${mine.length ? mine.map(m => `<div class="db-msg">${esc(m.text)}<span>${new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' }).format(m.at)}</span></div>`).join('')
+          : '<p class="db-cap">Сообщений пока нет.</p>'}</div>` : ''}`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-demo],[data-demo-inbox],[data-demo-reset]'); if (!b) return;
+    e.stopPropagation();
+    note = '';
+    if (b.dataset.demo) {
+      if (SOLO && b.dataset.demo === 'client') {
+        clientSlug = masterSlug();
+        if (!clientSlug) { note = 'Сначала создайте кабинет мастера — тогда появится страница для клиентов.'; bar(); return; }
+      }
+      who = b.dataset.demo; open = false; save(); bar(); window.App.reload({ reset: true }); scrollTo(0, 0);
+    }
+    else if ('demoInbox' in b.dataset) { open = !open; save(); bar(); }
+    else if (SOLO && !resetArmed) { resetArmed = true; clearTimeout(resetTimer); resetTimer = setTimeout(() => { resetArmed = false; bar(); }, 3500); bar(); }
+    else { resetArmed = false; seed(); open = false; bar(); window.App.reload({ reset: true }); }
+  }, true);
+
+  if (!(SOLO && load())) seed();
+  addEventListener('DOMContentLoaded', bar);
+  setTimeout(bar);
+  return {
+    api, slug: () => who === 'client' ? clientSlug : '',
+    openAsClient(slug) { clientSlug = slug; who = 'client'; open = false; note = ''; save(); bar(); window.App.reload({ reset: true }); scrollTo(0, 0); },
+  };
+})();
+</script>
+<script>// Интерфейс мини-приложения. В Telegram ходит в /api, в демо — в window.DEMO.
+{
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); if (tg.colorScheme) document.documentElement.dataset.theme = tg.colorScheme; }
+const DEMO = window.DEMO || null;
+
+const $ = s => document.querySelector(s);
+const view = $('#view'), nav = $('#nav'), toastEl = $('#toast');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const F = (t, o) => new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', ...o }).format(t);
+const hm = t => F(t, { hour: '2-digit', minute: '2-digit' });
+const dayKey = t => F(t, { year: 'numeric', month: '2-digit', day: '2-digit' });
+const dayLong = t => { const s = F(t, { weekday: 'long', day: 'numeric', month: 'long' }); return s[0].toUpperCase() + s.slice(1); };
+const dayShort = t => F(t, { weekday: 'short', day: 'numeric', month: 'short' });
+const rub = p => new Intl.NumberFormat('ru-RU').format(p) + ' ₽';
+const dur = m => m < 60 ? `${m} мин` : m % 60 ? `${Math.floor(m / 60)} ч ${m % 60} мин` : `${m / 60} ч`;
+const initials = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const plural = (n, a, b, c) => { const k = n % 100, j = n % 10; return k > 10 && k < 20 ? c : j === 1 ? a : j > 1 && j < 5 ? b : c; };
+const mskDate = (ts = Date.now()) => F(ts, { year: 'numeric', month: '2-digit', day: '2-digit' }).split('.').reverse().join('-');
+
+let D = null, tab = null, slugOverride = null, armed = null, armTimer, done = null, busy = false, toastTimer;
+let sel = { svc: 0, day: null, slot: null };
+const draft = { name: '', phone: '', comment: '' };
+let pf = null;
+const sf = { date: mskDate(Date.now() + 864e5), time: '12:00', from: '10:00', to: '18:00', step: 60, repeat: 0 };
+let sfMode = 'one', edit = null;
+const ef = { date: '', time: '' };
+
+function slugNow() {
+  if (slugOverride !== null) return slugOverride;
+  if (DEMO) return DEMO.slug();
+  return (tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get('m') || '').replace(/^m_/, '');
+}
+async function api(path, body) {
+  if (DEMO) return DEMO.api(path, body);
+  const headers = { 'x-telegram-init-data': tg?.initData || '' };
+  if (body) headers['content-type'] = 'application/json';
+  const r = await fetch('/api/' + path, body ? { method: 'POST', headers, body: JSON.stringify(body) } : { headers });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) throw Error(j.error || 'Нет связи с сервером.');
+  return j;
+}
+function toast(s) {
+  toastEl.textContent = s; toastEl.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.hidden = true, 3500);
+}
+const haptic = kind => { try { tg?.HapticFeedback?.notificationOccurred(kind); } catch {} };
+
+function mode() {
+  const slug = slugNow();
+  if (slug && D.view && !D.view.missing) return 'client';
+  if (slug && D.view?.missing) return 'missing';
+  return D.cabinet ? 'master' : 'start';
+}
+const TABS = {
+  client: () => [['book', 'Запись'], ['mine', 'Мои записи']],
+  master: () => [['bookings', 'Записи'], ['slots', 'Окна'], ['profile', 'Профиль'], ...(D.myBookings.length ? [['mine', 'Я клиент']] : [])],
+  start: () => D.myBookings.length ? [['create', 'Стать мастером'], ['mine', 'Мои записи']] : [],
+  missing: () => [],
+};
+
+async function refresh() {
+  const slug = slugNow();
+  D = await api('state' + (slug ? '?m=' + encodeURIComponent(slug) : ''));
+  if (D.me.name && !draft.name) draft.name = D.me.name;
+  const tabs = TABS[mode()]().map(t => t[0]);
+  if (!tabs.includes(tab)) tab = tabs[0] || null;
+  render();
+}
+
+function render() {
+  const m = mode();
+  let html = '';
+  if (m === 'missing') html = empty('Страница не найдена', 'Похоже, ссылка устарела или мастер удалил профиль. Попросите у мастера новую ссылку.');
+  else if (tab === 'mine') html = mine();
+  else if (m === 'client') html = done ? success(done) : clientPage(D.view);
+  else if (m === 'master') html = tab === 'slots' ? slotsPage() : tab === 'profile' ? profilePage() : bookingsPage();
+  else html = startPage();
+  view.innerHTML = html;
+  const tabs = TABS[m]();
+  nav.innerHTML = tabs.map(([id, name]) => `<button data-act="tab" data-v="${id}" ${id === tab ? 'aria-current="page"' : ''}>${name}</button>`).join('');
+  nav.hidden = tabs.length < 2;
+  document.body.classList.toggle('has-nav', tabs.length > 1);
+  view.querySelector('.day.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
+const empty = (title, textHtml, extra = '') => `<div class="empty"><h2>${title}</h2><p>${textHtml}</p>${extra}</div>`;
+const confirmBtn = (key, label, sure, cls = 'ghost danger') =>
+  `<button class="${cls} ${armed === key ? 'armed' : ''}" data-act="arm" data-key="${key}">${armed === key ? sure : label}</button>`;
+
+/* ---------- клиент ---------- */
+function masterHead(v) {
+  return `<section class="head">
+    <div class="ava" aria-hidden="true">${esc(initials(v.name))}</div>
+    <div class="head-text"><h1>${esc(v.name)}</h1><p>${esc(v.specialty)}</p></div>
+    ${v.address ? `<p class="addr">${esc(v.address)}</p>` : ''}
+    ${v.about ? `<p class="about">${esc(v.about)}</p>` : ''}
+  </section>`;
+}
+function clientPage(v) {
+  const days = new Map();
+  for (const s of v.slots) { const k = dayKey(s.start); if (!days.has(k)) days.set(k, []); days.get(k).push(s); }
+  if (!days.has(sel.day)) sel.day = days.keys().next().value ?? null;
+  const daySlots = days.get(sel.day) || [];
+  if (!daySlots.some(s => s.id === sel.slot)) sel.slot = null;
+  if (!v.services[sel.svc]) sel.svc = 0;
+  const svc = v.services[sel.svc];
+  const slot = daySlots.find(s => s.id === sel.slot);
+  return `${v.own ? `<div class="note">Так вашу страницу видят клиенты. <button class="link" data-act="cabinet">Вернуться в кабинет</button></div>` : ''}
+  ${masterHead(v)}
+  <section class="block"><h2>Услуга</h2><div class="services">
+    ${v.services.map((s, i) => `<button class="svc ${i === sel.svc ? 'on' : ''}" data-act="svc" data-v="${i}" aria-pressed="${i === sel.svc}">
+      <span class="svc-name">${esc(s.name)}</span><span class="svc-meta">${dur(s.duration)}</span><b>${rub(s.price)}</b></button>`).join('')}
+  </div></section>
+  <section class="block"><h2>Когда</h2>
+    ${days.size ? `<div class="days" role="list">${[...days].map(([k, ss]) => {
+      const t = ss[0].start;
+      return `<button role="listitem" class="day ${k === sel.day ? 'on' : ''}" data-act="day" data-v="${k}">
+        <span>${F(t, { weekday: 'short' })}</span><b>${F(t, { day: 'numeric' })}</b><span>${F(t, { month: 'short' }).replace('.', '')}</span><i>${ss.length}</i></button>`;
+    }).join('')}</div>
+    <div class="times">${daySlots.map(s => `<button class="chip ${s.id === sel.slot ? 'on' : ''}" data-act="slot" data-v="${s.id}" aria-pressed="${s.id === sel.slot}">${hm(s.start)}</button>`).join('')}</div>
+    <p class="muted small">Время московское.</p>`
+    : empty('Свободных окон пока нет', 'Мастер ещё не открыл запись. Загляните позже или напишите мастеру.')}
+  </section>
+  ${days.size && !v.own ? `<form class="block" id="f-book">
+    <h2>Ваши данные</h2>
+    <label>Имя<input id="b-name" data-bind="name" value="${esc(draft.name)}" maxlength="60" autocomplete="name" required></label>
+    <label><span>Телефон <span class="opt">· необязательно</span></span><input id="b-phone" data-bind="phone" value="${esc(draft.phone)}" inputmode="tel" maxlength="30" autocomplete="tel" placeholder="+7 900 000-00-00"></label>
+    <label><span>Комментарий <span class="opt">· необязательно</span></span><textarea id="b-comment" data-bind="comment" maxlength="300" rows="2" placeholder="Например: нужно снять старое покрытие">${esc(draft.comment)}</textarea></label>
+    <button class="primary" type="submit" ${slot ? '' : 'disabled'}>${slot ? `Записаться · ${dayShort(slot.start)}, ${hm(slot.start)}` : 'Выберите время'}</button>
+    ${slot ? `<p class="muted small center">${esc(svc.name)} · ${rub(svc.price)} · ${dur(svc.duration)}</p>` : ''}
+  </form>` : ''}`;
+}
+function success(b) {
+  return `<section class="done">
+    <div class="tick" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 25l7 7 15-16" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>Вы записаны</h1>
+    <div class="ticket">
+      <p class="t-when">${dayLong(b.start)}</p>
+      <p class="t-time">${hm(b.start)} <span>МСК</span></p>
+      <p>${esc(b.masterName)} · ${esc(b.service.name)}</p>
+      <p class="muted">${rub(b.service.price)} · ${dur(b.service.duration)}</p>
+      ${b.address ? `<p class="muted">${esc(b.address)}</p>` : ''}
+    </div>
+    <p class="muted center">Бот пришлёт подтверждение в чат. Отменить запись можно в разделе «Мои записи».</p>
+    <button class="primary" data-act="tab" data-v="mine">Мои записи</button>
+    <button class="ghost" data-act="again">Записаться ещё</button>
+  </section>`;
+}
+function mine() {
+  const list = D.myBookings;
+  return `<h1 class="page-title">Мои записи</h1>
+  ${list.length ? list.map(b => `<article class="card booking">
+    <div class="when"><b>${hm(b.start)}</b><span>${dayShort(b.start)}</span></div>
+    <div class="what"><h3>${esc(b.masterName)}</h3><p>${esc(b.service.name)} · ${rub(b.service.price)}</p>
+      ${b.address ? `<p class="muted">${esc(b.address)}</p>` : ''}
+      <div class="actions"><button class="link" data-act="open" data-v="${esc(b.masterSlug)}">Страница мастера</button>
+      ${b.start > Date.now() ? confirmBtn('cancel:' + b.id, 'Отменить', 'Точно отменить?') : ''}</div></div>
+  </article>`).join('')
+  : empty('Записей пока нет', 'Откройте ссылку, которую прислал мастер, и выберите время.')}`;
+}
+
+/* ---------- мастер ---------- */
+function bookingsPage() {
+  const c = D.cabinet, now = Date.now(), today = dayKey(now);
+  const booked = c.slots.filter(s => s.booking);
+  const free = c.slots.filter(s => !s.booking && s.start > now).length;
+  const todayN = booked.filter(s => dayKey(s.start) === today).length;
+  const weekN = booked.filter(s => s.start < now + 7 * 864e5).length;
+  const groups = new Map();
+  for (const s of booked) { const k = dayKey(s.start); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); }
+  return `<header class="cab-head"><div class="ava sm" aria-hidden="true">${esc(initials(c.name))}</div><div><h1>${esc(c.name)}</h1><p class="muted">${esc(c.specialty)}</p></div></header>
+  <div class="stats">
+    <div><b>${todayN}</b><span>${plural(todayN, 'запись', 'записи', 'записей')} сегодня</span></div>
+    <div><b>${weekN}</b><span>за 7 дней</span></div>
+    <div><b>${free}</b><span>${plural(free, 'свободное окно', 'свободных окна', 'свободных окон')}</span></div>
+  </div>
+  ${groups.size ? [...groups].map(([, ss]) => `<section class="block"><h2 class="day-h">${dayLong(ss[0].start)}</h2>
+    ${ss.map(s => { const b = s.booking; return `<article class="card booking">
+      <div class="when"><b>${hm(s.start)}</b><span>${dur(b.service.duration)}</span></div>
+      <div class="what"><h3>${esc(b.clientName)}</h3><p>${esc(b.service.name)} · ${rub(b.service.price)}</p>
+        ${b.phone ? `<p><a href="tel:${esc(b.phone.replace(/[^\d+]/g, ''))}">${esc(b.phone)}</a></p>` : ''}
+        ${b.comment ? `<p class="quote">${esc(b.comment)}</p>` : ''}
+        ${s.start > now ? `<div class="actions">${confirmBtn('mcancel:' + b.id, 'Отменить запись', 'Отменить? Клиент получит сообщение')}</div>` : ''}</div>
+    </article>`; }).join('')}</section>`).join('')
+  : empty('Записей пока нет', free ? 'Окна открыты. Отправьте ссылку клиентам, и записи появятся здесь.' : 'Сначала откройте окна для записи, потом отправьте ссылку клиентам.',
+      `<button class="primary" data-act="tab" data-v="${free ? 'profile' : 'slots'}">${free ? 'Моя ссылка' : 'Открыть окна'}</button>`)}`;
+}
+function slotsPage() {
+  const c = D.cabinet, now = Date.now();
+  const groups = new Map();
+  for (const s of c.slots.filter(s => s.start > now - 36e5)) { const k = dayKey(s.start); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); }
+  const steps = [30, 45, 60, 90, 120, 180];
+  return `<h1 class="page-title">Окна для записи</h1>
+  <form class="card form" id="f-slots">
+    <div class="seg" role="group" aria-label="Как добавить">
+      <button type="button" data-act="sfmode" data-v="one" aria-pressed="${sfMode === 'one'}">Одно время</button>
+      <button type="button" data-act="sfmode" data-v="range" aria-pressed="${sfMode === 'range'}">Период с шагом</button>
+    </div>
+    ${sfMode === 'one' ? `<div class="two"><label>Дата<input id="s-date" type="date" data-sf="date" value="${sf.date}" min="${mskDate()}" required></label>
+      <label>Время<input id="s-time" type="time" data-sf="time" value="${sf.time}" required></label></div>
+    <button class="primary" type="submit">Добавить окно</button>`
+    : `<label>Дата<input id="s-date" type="date" data-sf="date" value="${sf.date}" min="${mskDate()}" required></label>
+    <div class="two"><label>С<input id="s-from" type="time" data-sf="from" value="${sf.from}" required></label>
+      <label>До<input id="s-to" type="time" data-sf="to" value="${sf.to}" required></label></div>
+    <div class="two"><label>Окно каждые<select id="s-step" data-sf="step">${steps.map(v => `<option value="${v}" ${+sf.step === v ? 'selected' : ''}>${dur(v)}</option>`).join('')}</select></label>
+      <label>Повторить<select id="s-repeat" data-sf="repeat">${[0, 1, 2, 3, 4, 8].map(v => `<option value="${v}" ${+sf.repeat === v ? 'selected' : ''}>${v ? `+${v} ${plural(v, 'неделя', 'недели', 'недель')}` : 'Не повторять'}</option>`).join('')}</select></label></div>
+    <p class="muted small" id="s-preview">${preview()}</p>
+    <button class="primary" type="submit">Открыть окна</button>`}
+  </form>
+  ${groups.size ? [...groups].map(([, ss]) => `<section class="block"><h2 class="day-h">${dayLong(ss[0].start)} <span>${ss.filter(s => !s.booking).length} из ${ss.length} свободно</span></h2>
+    <div class="times">${ss.map(s => `<button class="chip ${s.booking ? 'busy' : ''} ${edit === s.id ? 'sel' : ''}" data-act="edit" data-v="${s.id}" aria-label="Изменить окно ${hm(s.start)}">${hm(s.start)}${s.booking ? `<small>${esc(s.booking.clientName.split(' ')[0])}</small>` : ''}</button>`).join('')}</div>
+    ${ss.some(s => s.id === edit) ? editPanel(ss.find(s => s.id === edit)) : ''}
+  </section>`).join('') + '<p class="muted small">Нажмите на окно, чтобы изменить дату и время или удалить его. Занятые окна отмечены именем клиента.</p>'
+  : empty('Окон пока нет', 'Выберите день и рабочие часы выше. Клиенты увидят только свободное время.')}`;
+}
+function editPanel(s) {
+  const b = s.booking;
+  return `<div class="card edit" id="edit-panel">
+    <p><b>Окно ${hm(s.start)}</b> · ${dayShort(s.start)} · ${b ? `записан(а) ${esc(b.clientName)}, ${esc(b.service.name)}` : 'свободно'}</p>
+    <div class="two"><label>Дата<input id="e-date" type="date" data-ef="date" value="${ef.date}" min="${mskDate()}" required></label>
+      <label>Время<input id="e-time" type="time" data-ef="time" value="${ef.time}" required></label></div>
+    ${b ? '<p class="muted small">Клиент получит сообщение о новом времени. Отменить запись можно во вкладке «Записи».</p>' : ''}
+    <div class="actions">
+      <button class="primary" data-act="edit-save">${b ? 'Перенести запись' : 'Сохранить время'}</button>
+      ${b ? '' : confirmBtn('slot:' + s.id, 'Удалить окно', 'Точно удалить?')}
+      <button class="ghost" data-act="edit-close">Отмена</button>
+    </div>
+  </div>`;
+}
+function preview() {
+  const [fh, fm] = sf.from.split(':').map(Number), [th, tm] = sf.to.split(':').map(Number);
+  const n = Math.max(0, Math.floor(((th * 60 + tm) - (fh * 60 + fm)) / sf.step));
+  const days = 1 + Number(sf.repeat);
+  if (!n) return 'Промежуток короче одного окна.';
+  return `Получится ${n} ${plural(n, 'окно', 'окна', 'окон')} в день` + (days > 1 ? `, всего до ${n * days} на ${days} ${plural(days, 'неделю', 'недели', 'недель')}.` : '.');
+}
+function profilePage() {
+  const c = D.cabinet;
+  if (!pf) pf = JSON.parse(JSON.stringify({ name: c.name, specialty: c.specialty, address: c.address, about: c.about, services: c.services }));
+  return `<h1 class="page-title">Ваша ссылка</h1>
+  <section class="share">
+    <p>Отправьте её клиентам или закрепите в своём канале. По ней открывается только ваша страница записи.</p>
+    <input id="link" class="link-field" value="${esc(c.link)}" readonly aria-label="Ссылка для записи">
+    <div class="two"><button class="primary inv" data-act="copy">Скопировать</button>
+      ${DEMO ? `<button class="primary inv" data-act="as-client">Открыть как клиент</button>` : `<button class="primary inv" data-act="share">Отправить</button>`}</div>
+    <button class="link light" data-act="preview">Посмотреть свою страницу</button>
+  </section>
+  <h2 class="sub-title">Профиль</h2>
+  ${profileForm('Сохранить')}`;
+}
+function profileForm(submit) {
+  return `<form class="card form" id="f-profile">
+    <label>Имя или название<input id="p-name" data-pf="name" value="${esc(pf.name)}" maxlength="60" required placeholder="Аня Соколова"></label>
+    <label>Чем занимаетесь<input id="p-spec" data-pf="specialty" value="${esc(pf.specialty)}" maxlength="60" required placeholder="Маникюр и педикюр"></label>
+    <label><span>Адрес <span class="opt">· необязательно</span></span><input id="p-addr" data-pf="address" value="${esc(pf.address)}" maxlength="120" placeholder="м. Пионерская, ул. Ильюшина, 4"></label>
+    <label><span>О себе <span class="opt">· необязательно</span></span><textarea id="p-about" data-pf="about" maxlength="400" rows="3" placeholder="Пара слов о том, как вы работаете">${esc(pf.about)}</textarea></label>
+    <fieldset><legend>Услуги</legend>
+      ${pf.services.map((s, i) => `<div class="svc-row">
+        <input aria-label="Название услуги" data-svc="${i}" data-k="name" value="${esc(s.name)}" maxlength="60" placeholder="Услуга" required>
+        <span class="suf"><input aria-label="Цена, рублей" data-svc="${i}" data-k="price" value="${esc(s.price)}" inputmode="numeric" placeholder="Цена" required><i>₽</i></span>
+        <span class="suf"><input aria-label="Длительность, минут" data-svc="${i}" data-k="duration" value="${esc(s.duration)}" inputmode="numeric" placeholder="Время" required><i>мин</i></span>
+        <button type="button" class="x" data-act="svc-del" data-v="${i}" aria-label="Удалить услугу" ${pf.services.length < 2 ? 'disabled' : ''}>×</button>
+      </div>`).join('')}
+      ${pf.services.length < 12 ? `<button type="button" class="ghost" data-act="svc-add">+ Добавить услугу</button>` : ''}
+    </fieldset>
+    <button class="primary" type="submit">${submit}</button>
+  </form>`;
+}
+function startPage() {
+  if (!pf) pf = { name: D.me.name || '', specialty: '', address: '', about: '', services: [{ name: '', price: '', duration: 60 }] };
+  return `<section class="intro">
+    <h1>Своя страница записи по одной ссылке</h1>
+    <p>Заполните профиль, откройте свободные окна и отправьте ссылку клиентам. Они выберут время сами, а бот пришлёт вам уведомление.</p>
+    <div class="mock" aria-hidden="true">
+      <div class="mock-head"><div class="ava xs">АС</div><div><b>Аня Соколова</b><span>Маникюр</span></div></div>
+      <div class="mock-link">t.me/…?start=m_anya</div>
+      <div class="mock-days"><span>пт<b>12</b></span><span class="on">сб<b>13</b></span><span>пн<b>15</b></span><span>вт<b>16</b></span></div>
+      <div class="mock-times"><span>10:00</span><span class="on">12:00</span><span>14:00</span><span class="off">16:00</span></div>
+    </div>
+    <p class="mock-cap">Пример: так клиенты увидят вашу страницу. Ниже — форма, чтобы создать свою.</p>
+  </section>
+  <h2 class="sub-title">Создать кабинет мастера</h2>
+  ${profileForm('Создать и получить ссылку')}`;
+}
+
+/* ---------- события ---------- */
+async function run(work, btn) {
+  if (busy) return; busy = true; if (btn) btn.disabled = true;
+  try { await work(); } catch (e) { haptic('error'); toast(e.message); try { await refresh(); } catch {} }
+  finally { busy = false; if (btn?.isConnected) btn.disabled = false; }
+}
+function disarm() { armed = null; clearTimeout(armTimer); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !D) return;
+  const { act, v, key } = b.dataset;
+  if (act !== 'arm' && armed) { disarm(); }
+  switch (act) {
+    case 'tab': tab = v; done = null; render(); scrollTo(0, 0); break;
+    case 'svc': sel.svc = +v; render(); break;
+    case 'day': sel.day = v; sel.slot = null; render(); break;
+    case 'slot': sel.slot = +v; render(); view.querySelector('#f-book')?.scrollIntoView({ behavior: 'smooth', block: 'end' }); break;
+    case 'again': done = null; render(); scrollTo(0, 0); break;
+    case 'cabinet': slugOverride = ''; tab = 'profile'; run(refresh); break;
+    case 'preview': slugOverride = D.cabinet.slug; tab = 'book'; run(refresh); break;
+    case 'open': slugOverride = v; tab = 'book'; done = null; run(refresh); break;
+    case 'svc-add': pf.services.push({ name: '', price: '', duration: 60 }); render(); view.querySelector(`[data-svc="${pf.services.length - 1}"]`)?.focus(); break;
+    case 'svc-del': pf.services.splice(+v, 1); render(); break;
+    case 'copy': {
+      const input = $('#link'); input.select();
+      (navigator.clipboard?.writeText(input.value) ?? Promise.reject()).then(() => toast('Ссылка скопирована.'), () => toast('Ссылка выделена — скопируйте её.'));
+      break;
+    }
+    case 'share': tg?.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(D.cabinet.link)}&text=${encodeURIComponent('Запись ко мне онлайн — выберите удобное время')}`); break;
+    case 'as-client': DEMO?.openAsClient(D.cabinet.slug); break;
+    case 'sfmode': sfMode = v; render(); break;
+    case 'edit': {
+      const s = D.cabinet.slots.find(x => x.id === +v); if (!s) break;
+      if (edit === s.id) { edit = null; render(); break; }
+      edit = s.id; ef.date = mskDate(s.start); ef.time = hm(s.start); render();
+      view.querySelector('#edit-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      break;
+    }
+    case 'edit-close': edit = null; render(); break;
+    case 'edit-save': run(async () => {
+      const r = await api('slots/move', { slot: edit, date: ef.date, time: ef.time });
+      edit = null; await refresh(); haptic('success');
+      toast(r.booked ? 'Запись перенесена, клиент получит сообщение.' : 'Время окна изменено.');
+    }, b); break;
+    case 'arm': {
+      if (armed !== key) { armed = key; clearTimeout(armTimer); armTimer = setTimeout(() => { armed = null; render(); }, 4000); render(); break; }
+      disarm();
+      const [kind, id] = key.split(':');
+      if (kind === 'slot') run(async () => { await api('slots/remove', { slot: +id }); edit = null; await refresh(); toast('Окно удалено.'); });
+      else run(async () => { await api('cancel', { id: +id }); haptic('warning'); await refresh(); toast('Запись отменена.'); });
+      break;
+    }
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target, d = el.dataset;
+  if (d.bind) draft[d.bind] = el.value;
+  else if (d.pf) pf[d.pf] = el.value;
+  else if (d.svc) pf.services[+d.svc][d.k] = el.value;
+  else if (d.sf) { sf[d.sf] = el.value; const p = view.querySelector('#s-preview'); if (p) p.textContent = preview(); }
+  else if (d.ef) ef[d.ef] = el.value;
+});
+document.addEventListener('change', e => {
+  const d = e.target.dataset;
+  if (d.sf) { sf[d.sf] = e.target.value; const p = view.querySelector('#s-preview'); if (p) p.textContent = preview(); }
+  else if (d.ef) ef[d.ef] = e.target.value;
+});
+// Формы обрабатываются без отправки: в песочнице (демо) submit не срабатывает,
+// поэтому ловим клик по кнопке и Enter в поле.
+document.addEventListener('submit', e => { e.preventDefault(); onSubmit(e.target); });
+document.addEventListener('click', e => {
+  const btn = e.target.closest('button[type=submit]');
+  if (btn?.form) { e.preventDefault(); onSubmit(btn.form); }
+}, true);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || !(e.target instanceof HTMLInputElement) || !e.target.form) return;
+  e.preventDefault(); onSubmit(e.target.form);
+});
+function onSubmit(f) {
+  const btn = f.querySelector('[type=submit]');
+  if (!btn || btn.disabled) return;
+  if (f.id === 'f-book' && sel.slot) run(async () => {
+    const r = await api('book', { slot: sel.slot, service: sel.svc, name: draft.name, phone: draft.phone, comment: draft.comment });
+    done = r.booking; draft.comment = ''; sel.slot = null; haptic('success');
+    await refresh(); scrollTo(0, 0);
+  }, btn);
+  else if (f.id === 'f-profile') run(async () => {
+    const r = await api('profile', { ...pf, services: pf.services.map(s => ({ ...s, price: Number(s.price), duration: Number(s.duration) })) });
+    pf = null; slugOverride = '';
+    if (r.created) { tab = 'slots'; sf.step = Number(D?.cabinet?.services?.[0]?.duration) || 60; }
+    await refresh(); scrollTo(0, 0); haptic('success');
+    toast(r.created ? 'Кабинет создан. Теперь откройте окна для записи.' : 'Профиль сохранён.');
+  }, btn);
+  else if (f.id === 'f-slots' && sfMode === 'one') run(async () => {
+    await api('slots/one', { date: sf.date, time: sf.time });
+    await refresh(); haptic('success');
+    toast(`Окно ${sf.time} добавлено.`);
+  }, btn);
+  else if (f.id === 'f-slots') run(async () => {
+    const r = await api('slots/add', { ...sf, step: +sf.step, repeat: +sf.repeat });
+    await refresh(); haptic('success');
+    toast(`Открыто ${r.added} ${plural(r.added, 'окно', 'окна', 'окон')}.`);
+  }, btn);
+}
+
+window.App = { reload(opts = {}) { if (opts.reset) { slugOverride = null; done = null; pf = null; edit = null; disarm(); tab = null; } return run(refresh); } };
+refresh().catch(e => { view.innerHTML = empty('Не удалось загрузить', esc(e.message)); });
+}
+</script></body></html>
