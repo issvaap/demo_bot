@@ -555,8 +555,16 @@ dialog::backdrop{
 .person{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 5px 5px 12px;border:1px solid var(--line);border-radius:14px;font-size:.88rem}
 .button.small{min-height:36px;padding:4px 12px;border-radius:12px;font-size:.8rem}
 .form-hint{margin-top:-6px}
+.addr-wrap{position:relative}
+.suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:15;display:grid;max-height:300px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--surface-solid);box-shadow:var(--shadow)}
+.sug-item{display:grid;gap:1px;padding:9px 10px;text-align:left;border:0;border-radius:11px;background:none}
+.sug-item:hover,.sug-item:focus-visible{background:var(--soft)}
+.sug-item b{font-size:.92rem;font-weight:600}
+.sug-item small{color:var(--muted);font-size:.76rem;font-weight:500}
+.sug-foot{padding:4px 10px 2px;color:var(--muted);font-size:.64rem}
 .toast{z-index:30}
 h1[tabindex="-1"]:focus{outline:none}
+.form-card [aria-invalid=true]{border-color:var(--bad)!important;box-shadow:0 0 0 4px color-mix(in srgb, var(--bad) 14%, transparent)!important}
 body:has(.onboarding:not([hidden])){overflow:hidden}
 .onboarding{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:auto;padding:calc(24px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));background:radial-gradient(circle at 15% 0%, rgba(217,255,114,.18), transparent 240px),radial-gradient(circle at 95% 20%, rgba(103,83,255,.2), transparent 280px),var(--bg)}
 .ob-inner{width:min(100%,440px);display:grid;gap:12px}
@@ -613,6 +621,7 @@ body:has(.onboarding:not([hidden])){overflow:hidden}
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5Z"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
 <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2"/></symbol>
 </svg>
 <div class="app">
@@ -631,16 +640,17 @@ body:has(.onboarding:not([hidden])){overflow:hidden}
 <section id="create" hidden><div class="page-head"><h1 tabindex="-1">Новая смена</h1><p id="step-label"></p></div><div class="progress" id="progress" aria-hidden="true"><span></span><span></span></div>
 <form id="create-form"><div id="step-one" class="form-card">
 <label>Кого ищете?<input name="title" placeholder="Например, бариста" minlength="2" maxlength="80" required></label>
+<label>Адрес<div class="addr-wrap"><input name="address" placeholder="Начните вводить: Комендантский 17" maxlength="120" autocomplete="off" spellcheck="false"><div id="addr-suggest" class="suggest" role="listbox" hidden></div></div></label><input type="hidden" name="lat"><input type="hidden" name="lon"><div class="pin-row"><span class="micro" id="pin-note"></span><button type="button" class="button secondary small" id="pin-set">На карте</button></div>
 <div class="pair"><label>Категория<select name="category" required></select></label><label>Район<select name="district" required><option value="">Выберите</option></select></label></div>
 <div class="pair date-pair"><label>Дата, по СПб<input name="day" type="date" required></label><label>Мест<input name="capacity" type="number" min="1" max="100" value="1" required></label></div>
 <div class="pair"><label>С<input name="starts" type="time" value="09:00" required></label><label>До<input name="ends" type="time" value="17:00" required></label></div>
 <label>Ставка исполнителя, ₽/ч<input name="rate" type="number" min="1" max="100000" inputmode="numeric" placeholder="600" required></label>
-<p id="estimate" class="estimate" hidden></p><label>Адрес и условия <textarea name="details" rows="3" maxlength="600" placeholder="Где встречаемся и что нужно сделать"></textarea></label>
-<label>Адрес<input name="address" placeholder="Например, Комендантский пр., 17" maxlength="120" autocomplete="off"></label><input type="hidden" name="lat"><input type="hidden" name="lon"><div class="pin-row"><span class="micro" id="pin-note">Точка на карте не выбрана</span><button type="button" class="button secondary small" id="pin-set">Указать на карте</button></div>
+<label>Когда выплата<input name="payday" maxlength="60" placeholder="Например, сразу после смены" autocomplete="off" required></label>
+<p id="estimate" class="estimate" hidden></p><label>Что нужно делать<textarea name="details" rows="3" maxlength="600" placeholder="Задачи, требования, что взять с собой"></textarea></label>
 <label>Telegram для связи<input name="contact" placeholder="@username" maxlength="33" pattern="@?[A-Za-z0-9_]{5,32}" autocomplete="off" spellcheck="false"></label><p class="micro form-hint">Увидят только записавшиеся исполнители.</p></div>
 <div id="step-two" hidden><div id="create-summary" class="order-summary"></div><fieldset><legend>Срок размещения</legend><div id="plans" class="plans"></div></fieldset><fieldset><legend>Продвижение</legend><label class="plan"><input type="checkbox" name="boost"><span><b>Срочно</b><small>Плашка «Срочно» и показ первой в ленте</small></span><strong>+150 ₽</strong></label></fieldset><p class="micro tariff-note" id="plan-note"></p></div>
-<p id="form-error" class="error" role="alert" hidden></p><div class="form-actions"><button id="create-back" type="button" class="button secondary" hidden>Назад</button><button id="create-next" type="submit" class="button primary">Выбрать тариф</button></div></form></section>
-<section id="profile" hidden><div class="page-head"><h1 tabindex="-1">Профиль</h1></div><div class="profile-card"><span class="tile tint-violet" data-icon="user"></span><div><h2 id="profile-name">Локальный профиль</h2><p class="micro" id="profile-note">Демо · данные в этом браузере</p></div></div><div id="mode-switch" class="segments" aria-label="Режим"><button type="button" data-mode="work">Ищу работу</button><button type="button" data-mode="hire">Нанимаю</button></div><div class="settings"><label>Тестовый пользователь<select id="persona"><option value="worker1">Пользователь 1</option><option value="worker2">Пользователь 2</option><option value="owner">Пользователь 3</option></select></label><label>Оформление<select id="theme"><option value="system">Системное</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label><div class="home-row"><div><b>Откуда еду</b><p class="micro" id="home-note">Не указано</p></div><button type="button" class="button secondary small" id="home-set">Указать</button></div></div><button type="button" class="ob-again" id="ob-again">Показать приветствие заново</button><p class="profile-hint micro">В демо можно переключать пользователя и режим, чтобы посмотреть смену с обеих сторон. Реальных списаний нет.</p></section>
+<p id="form-error" class="error" role="alert" hidden></p><div class="form-actions"><button id="create-back" type="button" class="button secondary" hidden>Назад</button><button id="create-next" type="button" class="button primary">Выбрать тариф</button></div></form></section>
+<section id="profile" hidden><div class="page-head"><h1 tabindex="-1">Профиль</h1></div><div class="profile-card"><span class="tile tint-violet" data-icon="user"></span><div><h2 id="profile-name">Локальный профиль</h2><p class="micro" id="profile-note">Демо · данные в этом браузере</p></div></div><div id="mode-switch" class="segments" aria-label="Режим"><button type="button" data-mode="work">Ищу работу</button><button type="button" data-mode="hire">Нанимаю</button></div><div class="settings"><label>Тестовый пользователь<select id="persona"><option value="worker1">Пользователь 1</option><option value="worker2">Пользователь 2</option><option value="owner">Пользователь 3</option></select></label><label>Оформление<select id="theme"><option value="system">Системное</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label><div class="home-row"><div><b>Откуда еду</b><p class="micro" id="home-note">Не указано</p></div><button type="button" class="button secondary small" id="home-set">Указать</button></div></div><button type="button" class="ob-again" id="ob-again">Показать приветствие заново</button><button type="button" class="ob-again" id="reset-demo" style="color:var(--bad)">Сбросить все данные демо</button><p class="profile-hint micro">В демо можно переключать пользователя и режим, чтобы посмотреть смену с обеих сторон. Реальных списаний нет.</p></section>
 </main>
 <nav class="tabbar" aria-label="Главное меню"><button type="button" data-tab="posts" data-modes="hire" hidden><span data-icon="case"></span>Объявления</button><button type="button" data-tab="feed"><span data-icon="search"></span>Смены</button><button type="button" data-tab="mine" data-modes="work"><span data-icon="calendar"></span>Мои</button><button type="button" data-tab="create" data-modes="hire" hidden><span data-icon="plus"></span>Разместить</button><button type="button" data-tab="profile"><span data-icon="user"></span>Профиль</button></nav>
 </div>
@@ -657,6 +667,10 @@ body:has(.onboarding:not([hidden])){overflow:hidden}
 <div id="toast" class="toast" role="status"></div>
 <script>
 'use strict';
+// Показываем любую JS-ошибку на экране, чтобы её было видно и в телеге, где нет консоли
+function showCrash(msg){const t=document.getElementById('toast');if(t){t.textContent=`Ошибка: ${msg}`;clearTimeout(showCrash.t);showCrash.t=setTimeout(()=>{t.textContent='';},8000);}}
+window.addEventListener('error',e=>showCrash(e.message||'неизвестная'));
+window.addEventListener('unhandledrejection',e=>showCrash(e.reason?.message||String(e.reason)));
 const $=id=>document.getElementById(id), form=$('create-form'), sheet=$('sheet');
 const DAY=86400000, key='smena-mini-v1', BOOST=150;
 // Ссылка на мини-апп из BotFather, например 'https://t.me/smena_bot/app'. Пока пусто, «Поделиться» даёт ссылку на этот файл.
@@ -675,12 +689,12 @@ const payout=s=>Math.round(s.rate*(end(s)-start(s))/36000)/100;
 const dateLabel=s=>s.day===day()?'Сегодня':s.day===day(1)?'Завтра':dateFmt.format(start(s));
 const times=s=>`${s.starts}–${s.ends}`;
 const fixtures=[
- ['Бариста на утро','food','Центральный',1,'08:00','14:00',650,2,'Готовить напитки и поддерживать порядок на баре. Нужен опыт работы с кофемашиной.',{address:'Невский пр., 60',lat:59.9334,lon:30.3445}],
- ['Помощник на выставку','events','Василеостровский',1,'11:00','17:00',600,3,'Встречать гостей на регистрации и помогать с навигацией.',{people:['worker2','owner'],address:'Большой пр. В.О., 103',lat:59.9295,lon:30.2420}],
- ['Комплектовщик на склад','logistics','Невский',1,'12:00','18:00',550,4,'Собирать заказы по списку. Инструктаж перед сменой.',{address:'пр. Обуховской Обороны, 120',lat:59.8770,lon:30.4520}],
- ['Помощник в магазине','retail','Приморский',2,'10:00','16:00',520,2,'Разложить товары и подготовить витрины. Оплата после смены.',{address:'Комендантский пр., 17',lat:60.0080,lon:30.2580}],
- ['Грузчик на переезд','logistics','Петроградский',2,'13:00','17:00',750,2,'Перенести коробки и помочь с погрузкой.',{urgent:true,address:'Большой пр. П.С., 50',lat:59.9620,lon:30.3030}],
- ['Администратор фотостудии','other','Московский',3,'10:00','17:00',600,1,'Встречать клиентов и готовить зал между съёмками.',{address:'Московский пр., 150',lat:59.8700,lon:30.3200}],
+ ['Бариста на утро','food','Центральный',1,'08:00','14:00',650,2,'Готовить напитки и поддерживать порядок на баре. Нужен опыт работы с кофемашиной.',{payday:'Сразу после смены',address:'Невский пр., 60',lat:59.9334,lon:30.3445}],
+ ['Помощник на выставку','events','Василеостровский',1,'11:00','17:00',600,3,'Встречать гостей на регистрации и помогать с навигацией.',{payday:'На следующий день',people:['worker2','owner'],address:'Большой пр. В.О., 103',lat:59.9295,lon:30.2420}],
+ ['Комплектовщик на склад','logistics','Невский',1,'12:00','18:00',550,4,'Собирать заказы по списку. Инструктаж перед сменой.',{payday:'В течение 3 рабочих дней',address:'пр. Обуховской Обороны, 120',lat:59.8770,lon:30.4520}],
+ ['Помощник в магазине','retail','Приморский',2,'10:00','16:00',520,2,'Разложить товары и подготовить витрины.',{payday:'Сразу после смены',address:'Комендантский пр., 17',lat:60.0080,lon:30.2580}],
+ ['Грузчик на переезд','logistics','Петроградский',2,'13:00','17:00',750,2,'Перенести коробки и помочь с погрузкой.',{payday:'Сразу после смены',urgent:true,address:'Большой пр. П.С., 50',lat:59.9620,lon:30.3030}],
+ ['Администратор фотостудии','other','Московский',3,'10:00','17:00',600,1,'Встречать клиентов и готовить зал между съёмками.',{payday:'В тот же день, на карту',address:'Московский пр., 150',lat:59.8700,lon:30.3200}],
  // уже прошедшие смены, чтобы в демо была история
  ['Промоутер у метро','events','Приморский',-2,'12:00','18:00',500,3,'Раздавать листовки у выхода из метро.',{people:['worker1','worker2','owner']}],
  ['Сборщик заказов','logistics','Выборгский',-6,'09:00','15:00',560,4,'Собирать заказы на складе маркетплейса.',{people:['worker1','worker2','owner']}],
@@ -690,6 +704,9 @@ const SPB=[59.9386,30.3141];
 function km(a,b){const t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lon-a.lon),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h));}
 const kmText=d=>`${d<10?d.toFixed(1).replace('.',','):Math.round(d)}\u00a0км`;
 const tripMin=d=>Math.max(10,Math.round((8+d*3.1)/5)*5);
+// старые объявления из прошлой версии хранили код варианта, переводим его в текст
+const legacyPay={shift:'Сразу после смены',day:'В тот же день',next:'На следующий день',three:'В течение 3 дней',week:'В течение недели',twoweeks:'В течение 2 недель',month:'В течение месяца'};
+const paydayText=s=>(s.payday==='custom'?s.paydayNote:legacyPay[s.payday]??s.payday)||'';
 const plural=(n,f)=>{const a=Math.abs(n)%100,b=a%10;return f[a>10&&a<20?2:b===1?0:b>=2&&b<=4?1:2];};
 function el(tag,txt='',cls=''){const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e;}
 function icon(name){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),u=document.createElementNS(ns,'use');s.setAttribute('class','icon');s.setAttribute('aria-hidden','true');u.setAttribute('href',`#i-${name}`);s.append(u);return s;}
@@ -794,6 +811,7 @@ async function share(s){const url=shareLink(s), text=`${s.title} · ${dateLabel(
 function showJob(id,mode){const s=get(id);if(!s){sheet.close();return;}const who=persona(), minePost=s.author===who, booked=s.people.includes(who), closed=status(s), done=booked&&!s.withdrawn&&end(s)<=Date.now();
  const pay=el('div','','detail-pay');pay.append(el('strong',rub(payout(s))),el('span',`за смену · ${rub(s.rate)}/ч`));
  const remaining=s.capacity-s.people.length, body=[pay,row('calendar',`${dateLabel(s)}, ${times(s)} · по СПб`),row('pin',s.address?`${s.address} · ${s.district} район`:`${s.district} район`),row('people',done?'Вы отработали эту смену':closed||`Осталось мест: ${remaining} из ${s.capacity}`)];
+ if(paydayText(s))body.push(row('cash',`Выплата: ${paydayText(s)}`));
  if(s.urgent&&!closed)body.push(row('bolt','Срочный набор'));
  const hasPt=Number.isFinite(s.lat), mapBox=el('div','','map mini');
  if(hasPt){const d=dist(s), line=el('div','','route-row');line.append(el('span',d!=null?`≈ ${kmText(d)} по прямой · ~${tripMin(d)} мин в пути`:'Укажите в профиле, откуда едете, и тут будет расстояние','micro'),btn('Маршрут','secondary small',()=>openExternal(routeUrl(s))));body.push(mapBox,line);}
@@ -823,36 +841,70 @@ function openFromLink(){let id='';try{id=decodeURIComponent(tg?.initDataUnsafe?.
  try{if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);}catch{}
  const s=get(id);if(!s){toast('Смена не найдена или уже удалена');return;}showJob(id,s.author===persona()?'posts':role()==='hire'?'market':'feed');}
 window.addEventListener('hashchange',openFromLink);
-const fields=['title','district','category','day','starts','ends','rate','capacity','details','address','lat','lon','contact'];
+const fields=['title','district','category','day','starts','ends','rate','payday','capacity','details','address','lat','lon','contact'];
 for(const d of districts)form.elements.district.add(new Option(d,d));
 for(const [id,[title]] of Object.entries(cats))form.elements.category.add(new Option(title,id));
 for(const p of plans){const label=el('label','','plan'), radio=el('input'), info=el('span');radio.type='radio';radio.name='plan';radio.value=p.id;radio.defaultChecked=p.id==='day';info.append(el('b',p.title),el('small',p.note));label.append(radio,info,el('strong',rub(p.price)));$('plans').append(label);}
 function resetMin(){form.elements.day.min=day();}
 const chosen=()=>plans.find(p=>p.id===form.elements.plan.value)??plans[0];
 function draft(){return {...Object.fromEntries([...fields,'plan'].map(k=>[k,form.elements[k].value])),boost:form.elements.boost.checked};}
-function shiftData(){const {plan,boost,...s}=draft();return {...s,title:s.title.trim(),details:s.details.trim(),contact:s.contact.trim().replace(/^@/,''),address:s.address.trim(),lat:s.lat?Number(s.lat):undefined,lon:s.lon?Number(s.lon):undefined,rate:Number(s.rate),capacity:Number(s.capacity)};}
+function shiftData(){const {plan,boost,...s}=draft();return {...s,title:s.title.trim(),details:s.details.trim(),contact:s.contact.trim().replace(/^@/,''),payday:s.payday.trim(),address:s.address.trim(),lat:s.lat?Number(s.lat):undefined,lon:s.lon?Number(s.lon):undefined,rate:Number(s.rate),capacity:Number(s.capacity)};}
 const total=()=>chosen().price+(form.elements.boost.checked?BOOST:0);
-function syncPin(){const on=!!form.elements.lat.value;$('pin-note').textContent=on?'Точка на карте выбрана':'Точка на карте не выбрана';$('pin-set').textContent=on?'Изменить':'Указать на карте';}
-$('pin-set').onclick=()=>pickPoint('Где будет смена',{lat:Number(form.elements.lat.value||NaN),lon:Number(form.elements.lon.value||NaN)},p=>{form.elements.lat.value=p.lat;form.elements.lon.value=p.lon;syncPin();form.dispatchEvent(new Event('input'));});
+let pinSource='', pinAddr='';
+function syncPin(){const on=!!form.elements.lat.value;$('pin-note').textContent=!on?'Выберите адрес из подсказок, точка поставится сама':pinSource==='address'?'Точка поставлена по адресу':pinSource==='guess'?'Точка поставлена по адресу, проверьте на карте':'Точка на карте выбрана';$('pin-set').textContent=on?'Поправить':'На карте';}
+// Подсказки адреса: Photon (геокодер на данных OpenStreetMap), без ключа. Для прода: свой Photon, DaData или Яндекс Геосаджест.
+const GEO_BOX='29.40,59.60,30.80,60.25';
+const addrIn=form.elements.address, sugBox=$('addr-suggest');
+let sugTimer=0, sugCtl=null, sugItems=[], sugQuery='';
+function closeSug(){sugBox.hidden=true;sugBox.replaceChildren();}
+function matchDistrict(p){const hay=[p.district,p.county,p.locality,p.city,p.state].filter(Boolean).join(' ');return districts.find(d=>hay.includes(d))||'';}
+function sugParse(f){const p=f.properties||{}, c=f.geometry?.coordinates||[];const main=p.street?`${p.street}${p.housenumber?', '+p.housenumber:''}`:(p.name||'');
+ const extra=[p.street&&p.name&&p.name!==p.street?p.name:'',p.district||p.county||'',p.city&&p.city!=='Санкт-Петербург'?p.city:''].filter(Boolean).join(' · ');
+ return {main,extra,lat:+Number(c[1]).toFixed(6),lon:+Number(c[0]).toFixed(6),district:matchDistrict(p)};}
+async function fetchSug(q){sugCtl?.abort();sugCtl=new AbortController();const res=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&bbox=${GEO_BOX}&lat=59.94&lon=30.31`,{signal:sugCtl.signal});if(!res.ok)throw new Error(`геокодер ответил ${res.status}`);const data=await res.json();
+ const seen=new Set();return (data.features||[]).map(sugParse).filter(x=>x.main&&Number.isFinite(x.lat)&&!seen.has(x.main+x.extra)&&seen.add(x.main+x.extra));}
+function pickSug(it,keepText=false){if(!keepText)addrIn.value=it.main;form.elements.lat.value=it.lat;form.elements.lon.value=it.lon;pinSource=keepText?'guess':'address';pinAddr=addrIn.value.trim();if(it.district)form.elements.district.value=it.district;closeSug();syncPin();form.dispatchEvent(new Event('input'));}
+function renderSug(){if(!sugItems.length||document.activeElement!==addrIn){closeSug();return;}
+ sugBox.replaceChildren(...sugItems.map(it=>{const b=el('button','','sug-item');b.type='button';b.setAttribute('role','option');b.append(el('b',it.main));if(it.extra)b.append(el('small',it.extra));b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>pickSug(it));return b;}),el('span','Подсказки: Photon · © OpenStreetMap','sug-foot'));sugBox.hidden=false;}
+addrIn.addEventListener('input',()=>{clearTimeout(sugTimer);const q=addrIn.value.trim();if(q.length<3){sugItems=[];closeSug();return;}
+ sugTimer=setTimeout(async()=>{try{const items=await fetchSug(q);sugQuery=q;sugItems=items;renderSug();}catch(e){if(e.name!=='AbortError'){sugItems=[];closeSug();}}},350);});
+addrIn.addEventListener('focus',()=>{if(sugItems.length&&sugQuery===addrIn.value.trim())renderSug();});
+addrIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!sugBox.hidden&&sugItems[0]){e.preventDefault();e.stopPropagation();pickSug(sugItems[0]);}else if(e.key==='Escape')closeSug();else if(e.key==='ArrowDown'&&!sugBox.hidden){e.preventDefault();sugBox.querySelector('.sug-item')?.focus();}});
+sugBox.addEventListener('keydown',e=>{const items=[...sugBox.querySelectorAll('.sug-item')], i=items.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();items[i+1]?.focus();}else if(e.key==='ArrowUp'){e.preventDefault();(items[i-1]??addrIn).focus();}else if(e.key==='Escape'){closeSug();addrIn.focus();}});
+// Ушёл из поля, не выбрав подсказку: ставим точку по первой, а текст оставляем как ввёл человек
+addrIn.addEventListener('blur',()=>setTimeout(()=>{if(sugBox.contains(document.activeElement))return;closeSug();const q=addrIn.value.trim();if(q&&q!==pinAddr&&sugQuery===q&&sugItems[0])pickSug(sugItems[0],true);},150));
+$('pin-set').onclick=()=>pickPoint('Где будет смена',{lat:Number(form.elements.lat.value||NaN),lon:Number(form.elements.lon.value||NaN)},p=>{form.elements.lat.value=p.lat;form.elements.lon.value=p.lon;pinSource='map';pinAddr=addrIn.value.trim();syncPin();form.dispatchEvent(new Event('input'));});
 function refreshEstimate(){const s=shiftData(), e=$('estimate');e.hidden=!(s.rate>0&&s.rate<=100000&&end(s)>start(s));e.textContent=e.hidden?'':`Исполнитель получит ${rub(payout(s))} за смену`;}
 function setError(note=''){$('form-error').hidden=!note;$('form-error').textContent=note;}
-function renderOrder(){const s=shiftData(), p=chosen();$('create-summary').replaceChildren(el('strong',s.title),el('p',`${dateLabel(s)} · ${times(s)} · ${s.address?s.address+', ':''}${s.district}`),el('p',`Исполнителю: ${rub(payout(s))} за смену`));const before=start(s)<Date.now()+p.days*DAY;
+function renderOrder(){const s=shiftData(), p=chosen();$('create-summary').replaceChildren(el('strong',s.title),el('p',`${dateLabel(s)} · ${times(s)} · ${s.address?s.address+', ':''}${s.district}`),el('p',`Исполнителю: ${rub(payout(s))} за смену · выплата: ${paydayText(s)}`));const before=start(s)<Date.now()+p.days*DAY;
  $('plan-note').textContent=before?'Смена начинается раньше окончания тарифа. С её начала объявление скроется из ленты.':'Срок размещения отсчитывается с оплаты. Набор закрывается, когда места заняты.';
  $('create-next').textContent=`К демооплате · ${rub(total())}`;
 }
 function setStep(next,focus=false){step=next;setError();$('step-one').hidden=step!==1;$('step-two').hidden=step!==2;$('create-back').hidden=step===1;
  $('step-label').textContent=step===1?'Шаг 1 из 2 · О смене':'Шаг 2 из 2 · Тариф';[...$('progress').children].forEach((s,i)=>s.classList.toggle('on',i<step));
  $('create-next').textContent='Выбрать тариф';if(step===2)renderOrder();syncBack();if(focus){window.scrollTo(0,0);$('create').querySelector('h1').focus({preventScroll:true});}}
-function initForm(){form.reset();resetMin();form.elements.day.value=day(1);const savedDraft=state.draft??{};for(const k of fields)if(typeof savedDraft[k]==='string')form.elements[k].value=savedDraft[k];if(plans.some(p=>p.id===savedDraft.plan))form.elements.plan.value=savedDraft.plan;form.elements.boost.checked=savedDraft.boost===true;syncPin();if(!form.elements.contact.value&&tg?.initDataUnsafe?.user?.username)form.elements.contact.value='@'+tg.initDataUnsafe.user.username;refreshEstimate();setStep(1);}
-form.addEventListener('input',()=>{store({...state,draft:draft()});setError();refreshEstimate();if(step===2)renderOrder();});
+function initForm(){form.reset();resetMin();form.elements.day.value=day(1);const savedDraft=state.draft??{};for(const k of fields)if(typeof savedDraft[k]==='string')form.elements[k].value=savedDraft[k];if(plans.some(p=>p.id===savedDraft.plan))form.elements.plan.value=savedDraft.plan;form.elements.boost.checked=savedDraft.boost===true;pinSource='';pinAddr=form.elements.lat.value?form.elements.address.value.trim():'';closeSug();syncPin();if(!form.elements.contact.value&&tg?.initDataUnsafe?.user?.username)form.elements.contact.value='@'+tg.initDataUnsafe.user.username;refreshEstimate();setStep(1);}
+form.addEventListener('input',e=>{e.target.removeAttribute?.('aria-invalid');store({...state,draft:draft()});setError();refreshEstimate();if(step===2)renderOrder();});
 $('create-back').onclick=()=>setStep(1,true);
-function validate(){resetMin();for(const field of fields)if(!form.elements[field].checkValidity()){if(step!==1)setStep(1);form.elements[field].reportValidity();return null;}
+function fieldError(name,e){const v=e.validity, label=e.closest('label')?.firstChild?.textContent?.trim()||'поле';
+ if(v.valueMissing)return `Заполните поле «${label}».`;
+ if(name==='day'&&v.rangeUnderflow)return 'Эта дата уже прошла. Выберите сегодня или позже.';
+ if(name==='contact')return 'Telegram для связи: только латиница, цифры и _, от 5 символов.';
+ if(v.rangeUnderflow||v.rangeOverflow)return `Поле «${label}»: значение вне допустимого диапазона.`;
+ if(v.tooShort)return `Поле «${label}»: слишком коротко.`;
+ return `Проверьте поле «${label}».`;}
+function validate(){resetMin();for(const field of fields){const e=form.elements[field];if(!e.checkValidity()){if(step!==1)setStep(1);const msg=fieldError(field,e);setError(msg);toast(msg);e.setAttribute('aria-invalid','true');e.scrollIntoView({block:'center'});e.focus({preventScroll:true});return null;}}
  const s=shiftData();if(s.title.length<2){if(step!==1)setStep(1);setError('Введите название смены.');form.elements.title.focus();return null;}
  if(!(start(s)>Date.now()&&end(s)>start(s))){if(step!==1)setStep(1);setError('Выберите время в будущем. Смена должна закончиться в день начала.');form.elements.starts.focus();return null;}return s;}
 form.noValidate=true;
-form.addEventListener('submit',e=>{e.preventDefault();const s=validate();if(!s)return;if(step===1){tap();setStep(2,true);return;}const p=chosen(), boost=form.elements.boost.checked, price=total(), t=el('div','','detail-pay');t.append(el('strong',rub(price)),el('span',`за размещение · ${p.title}${boost?' + срочно':''}`));
+// Не полагаемся на отправку формы: в песочницах (превью файлов) она запрещена и клик молча теряется
+const runSubmit=()=>{try{submitStep();}catch(err){showCrash(err.message);console.error(err);}};
+form.addEventListener('submit',e=>{e.preventDefault();runSubmit();});
+$('create-next').addEventListener('click',runSubmit);
+form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){e.preventDefault();runSubmit();}});
+function submitStep(){const s=validate();if(!s)return;if(step===1){tap();setStep(2,true);return;}const p=chosen(), boost=form.elements.boost.checked, price=total(), t=el('div','','detail-pay');t.append(el('strong',rub(price)),el('span',`за размещение · ${p.title}${boost?' + срочно':''}`));
  showSheet('Подтвердить демооплату',[el('p',s.title,'detail-copy'),t,el('p','Деньги не списываются. После подтверждения объявление появится в локальной ленте.', 'micro')],[btn('Назад','secondary',()=>sheet.close()),btn('Оплатить в демо','primary',()=>{if(!sheet.open)return;sheet.close();const data=validate();if(!data)return;const now=Date.now(), id=globalThis.crypto?.randomUUID?.()??`shift-${now}-${Math.random().toString(36).slice(2)}`;
- const post={...data,id,author:persona(),people:[],price,urgent:boost,paidAt:now,expires:now+p.days*DAY};const ok=store({...state,posts:[post,...state.posts],draft:{}});initForm();go('posts');tap('medium');toast('Объявление опубликовано',ok);})]);});
+ const post={...data,id,author:persona(),people:[],price,urgent:boost,paidAt:now,expires:now+p.days*DAY};const ok=store({...state,posts:[post,...state.posts],draft:{}});initForm();go('posts');tap('medium');toast('Объявление опубликовано',ok);})]);}
 const systemTheme=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){const selected=state.theme??'system', dark=selected==='dark'||(selected==='system'&&(tg?tg.colorScheme==='dark':systemTheme.matches));document.documentElement.dataset.theme=dark?'dark':'light';const color=dark?'#151420':'#f6f4ff';document.querySelector('meta[name="theme-color"]').content=color;try{tg?.setHeaderColor(color);tg?.setBackgroundColor(color);tg?.setBottomBarColor?.(color);}catch{}}
 function applyProfile(){ $('home-note').textContent=homePt()?'Точка выбрана, в ленте видно расстояние':'Не указано';$('home-set').textContent=homePt()?'Изменить':'Указать';$('persona').value=persona();$('theme').value=state.theme??'system';$('profile-name').textContent=tg?.initDataUnsafe?.user?.first_name||'Локальный профиль';}
@@ -867,6 +919,7 @@ $('ob-skip').onclick=finishOnboarding;
 $('ob-locate').onclick=()=>locate(p=>{store({...state,home:p});applyProfile();finishOnboarding();toast('Местоположение сохранено');});
 $('ob-map').onclick=()=>pickPoint('Откуда вы едете',null,p=>{store({...state,home:p});applyProfile();finishOnboarding();toast('Точка сохранена');});
 $('ob-again').onclick=showOnboarding;
+$('reset-demo').onclick=()=>showSheet('Сбросить данные?',[el('p','Удалятся ваши объявления, записи, закладки, черновик и настройки в этом браузере.')],[btn('Отмена','secondary',()=>sheet.close()),btn('Сбросить','primary',()=>{try{localStorage.removeItem(key);}catch{}location.reload();})]);
 function back(){if(sheet.open)sheet.close();else if(!$('onboarding').hidden){if(!$('ob-step2').hidden){$('ob-step2').hidden=true;$('ob-step1').hidden=false;syncBack();}}else if(view==='create'&&step===2)setStep(1,true);else if(view!==home())go(home());}
 function syncBack(){try{const ob=!$('onboarding').hidden;if(sheet.open||(ob?!$('ob-step2').hidden:view!==home()))tg?.BackButton?.show();else tg?.BackButton?.hide();}catch{}}
 function applyInsets(){for(const edge of ['top','bottom']){const px=(tg?.safeAreaInset?.[edge]??0)+(tg?.contentSafeAreaInset?.[edge]??0);document.documentElement.style.setProperty(`--tg-safe-${edge}`,`${px}px`);}}
