@@ -541,6 +541,20 @@ dialog::backdrop{
 :root[data-theme=dark] .app{background:var(--bg)}
 :root[data-theme=dark] .app::before{opacity:.45}
 :root[data-theme=dark] .tile{box-shadow:none}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.tags .tag{margin-top:0}
+.tag.hot{background:color-mix(in srgb, var(--bad) 13%, transparent);color:var(--bad)}
+.tag.warn{background:var(--accent-bg);color:var(--accent)}
+.sheet-tools{display:flex;gap:4px;flex:none}
+.earn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:11px}
+.earn>div{padding:14px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-soft)}
+.earn>div:first-child{background:linear-gradient(135deg,#34249c,#6956ff);color:#fff;border-color:transparent}
+.earn small{display:block;font-size:.74rem;font-weight:600;opacity:.8}
+.earn strong{display:block;margin-top:2px;font-size:1.4rem;font-weight:800;letter-spacing:-.03em}
+.earn span{font-size:.78rem;opacity:.8}
+.people-list{display:grid;gap:6px}
+.person{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 5px 5px 12px;border:1px solid var(--line);border-radius:14px;font-size:.88rem}
+.button.small{min-height:36px;padding:4px 12px;border-radius:12px;font-size:.8rem}
+.form-hint{margin-top:-6px}
 .mode-badge{align-self:center;margin-left:-2px;padding:3px 8px;border-radius:999px;background:var(--lime);color:#1d2a05;font-size:.66rem;font-weight:700;letter-spacing:0;line-height:1.3;white-space:nowrap}
 .brand{min-width:0}
 @media(max-width:400px){.location{font-size:.74rem;padding:0 8px}}
@@ -575,6 +589,8 @@ dialog::backdrop{
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5Z"/></symbol>
 <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2"/></symbol>
 </svg>
 <div class="app">
@@ -588,7 +604,7 @@ dialog::backdrop{
 <div class="section-row"><h2>Открытые смены</h2><span id="count" class="micro" aria-live="polite"></span></div>
 <div id="feed-list" class="list"></div>
 </section>
-<section id="mine" hidden><div class="page-head"><h1 tabindex="-1">Мои смены</h1><p>Смены, на которые вы записались, и закладки.</p></div><div id="mine-tabs" class="segments" aria-label="Мои смены"><button type="button" data-mine="booked">Записи</button><button type="button" data-mine="saved">Закладки</button></div><div id="mine-list" class="list"></div></section>
+<section id="mine" hidden><div class="page-head"><h1 tabindex="-1">Мои смены</h1><p>Записи, отработанные смены и закладки.</p></div><div id="mine-tabs" class="segments" aria-label="Мои смены"><button type="button" data-mine="booked">Записи</button><button type="button" data-mine="history">История</button><button type="button" data-mine="saved">Закладки</button></div><div id="mine-list" class="list"></div></section>
 <section id="posts" hidden><div class="page-head"><h1 tabindex="-1">Мои объявления</h1><p>Смены, которые вы разместили, и кто на них записался.</p></div><div id="posts-list" class="list"></div></section>
 <section id="create" hidden><div class="page-head"><h1 tabindex="-1">Новая смена</h1><p id="step-label"></p></div><div class="progress" id="progress" aria-hidden="true"><span></span><span></span></div>
 <form id="create-form"><div id="step-one" class="form-card">
@@ -597,20 +613,23 @@ dialog::backdrop{
 <div class="pair date-pair"><label>Дата, по СПб<input name="day" type="date" required></label><label>Мест<input name="capacity" type="number" min="1" max="100" value="1" required></label></div>
 <div class="pair"><label>С<input name="starts" type="time" value="09:00" required></label><label>До<input name="ends" type="time" value="17:00" required></label></div>
 <label>Ставка исполнителя, ₽/ч<input name="rate" type="number" min="1" max="100000" inputmode="numeric" placeholder="600" required></label>
-<p id="estimate" class="estimate" hidden></p><label>Адрес и условия <textarea name="details" rows="3" maxlength="600" placeholder="Где встречаемся и что нужно сделать"></textarea></label></div>
-<div id="step-two" hidden><div id="create-summary" class="order-summary"></div><fieldset><legend>Срок размещения</legend><div id="plans" class="plans"></div></fieldset><p class="micro tariff-note" id="plan-note"></p></div>
+<p id="estimate" class="estimate" hidden></p><label>Адрес и условия <textarea name="details" rows="3" maxlength="600" placeholder="Где встречаемся и что нужно сделать"></textarea></label>
+<label>Telegram для связи<input name="contact" placeholder="@username" maxlength="33" pattern="@?[A-Za-z0-9_]{5,32}" autocomplete="off" spellcheck="false"></label><p class="micro form-hint">Увидят только записавшиеся исполнители.</p></div>
+<div id="step-two" hidden><div id="create-summary" class="order-summary"></div><fieldset><legend>Срок размещения</legend><div id="plans" class="plans"></div></fieldset><fieldset><legend>Продвижение</legend><label class="plan"><input type="checkbox" name="boost"><span><b>Срочно</b><small>Плашка «Срочно» и показ первой в ленте</small></span><strong>+150 ₽</strong></label></fieldset><p class="micro tariff-note" id="plan-note"></p></div>
 <p id="form-error" class="error" role="alert" hidden></p><div class="form-actions"><button id="create-back" type="button" class="button secondary" hidden>Назад</button><button id="create-next" type="submit" class="button primary">Выбрать тариф</button></div></form></section>
 <section id="profile" hidden><div class="page-head"><h1 tabindex="-1">Профиль</h1></div><div class="profile-card"><span class="tile tint-violet" data-icon="user"></span><div><h2 id="profile-name">Локальный профиль</h2><p class="micro" id="profile-note">Демо · данные в этом браузере</p></div></div><div id="mode-switch" class="segments" aria-label="Режим"><button type="button" data-mode="work">Ищу работу</button><button type="button" data-mode="hire">Нанимаю</button></div><div class="settings"><label>Тестовый пользователь<select id="persona"><option value="worker1">Пользователь 1</option><option value="worker2">Пользователь 2</option><option value="owner">Пользователь 3</option></select></label><label>Оформление<select id="theme"><option value="system">Системное</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label></div><p class="profile-hint micro">В демо можно переключать пользователя и режим, чтобы посмотреть смену с обеих сторон. Реальных списаний нет.</p></section>
 </main>
 <nav class="tabbar" aria-label="Главное меню"><button type="button" data-tab="posts" data-modes="hire" hidden><span data-icon="case"></span>Объявления</button><button type="button" data-tab="feed"><span data-icon="search"></span>Смены</button><button type="button" data-tab="mine" data-modes="work"><span data-icon="calendar"></span>Мои</button><button type="button" data-tab="create" data-modes="hire" hidden><span data-icon="plus"></span>Разместить</button><button type="button" data-tab="profile"><span data-icon="user"></span>Профиль</button></nav>
 </div>
-<dialog id="sheet" aria-labelledby="sheet-title" tabindex="-1"><div class="sheet-top"><div class="handle" aria-hidden="true"></div><div class="sheet-heading"><h2 id="sheet-title"></h2><button type="button" id="sheet-close" class="icon-btn" aria-label="Закрыть" data-icon="close"></button></div></div><div id="sheet-body" class="sheet-body"></div><div id="sheet-actions" class="sheet-actions" hidden></div></dialog>
+<dialog id="sheet" aria-labelledby="sheet-title" tabindex="-1"><div class="sheet-top"><div class="handle" aria-hidden="true"></div><div class="sheet-heading"><h2 id="sheet-title"></h2><div class="sheet-tools"><button type="button" id="sheet-share" class="icon-btn" aria-label="Поделиться сменой" data-icon="share" hidden></button><button type="button" id="sheet-close" class="icon-btn" aria-label="Закрыть" data-icon="close"></button></div></div></div><div id="sheet-body" class="sheet-body"></div><div id="sheet-actions" class="sheet-actions" hidden></div></dialog>
 <template id="filters-template"><form class="filter-form"><label>Район<select name="district"><option value="">Все районы</option></select></label><label>Дата<select name="when"><option value="">Любая</option><option value="today">Сегодня</option><option value="tomorrow">Завтра</option><option value="week">Ближайшие 7 дней</option></select></label><label>Сортировка<select name="sort"><option value="date">Сначала ближайшие</option><option value="payout">По оплате за смену</option><option value="rate">По ставке в час</option></select></label></form></template>
 <div id="toast" class="toast" role="status"></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), form=$('create-form'), sheet=$('sheet');
-const DAY=86400000, key='smena-mini-v1';
+const DAY=86400000, key='smena-mini-v1', BOOST=150;
+// Ссылка на мини-апп из BotFather, например 'https://t.me/smena_bot/app'. Пока пусто, «Поделиться» даёт ссылку на этот файл.
+const APP_LINK='';
 const districts='Адмиралтейский Василеостровский Выборгский Калининский Кировский Колпинский Красногвардейский Красносельский Кронштадтский Курортный Московский Невский Петроградский Петродворцовый Приморский Пушкинский Фрунзенский Центральный'.split(' ');
 const cats={events:['События','spark','violet'],food:['Кафе','cup','peach'],logistics:['Склад и доставка','box','mint'],retail:['Магазины','bag','blue'],other:['Другое','case','pink']};
 const people={worker1:'Пользователь 1',worker2:'Пользователь 2',owner:'Пользователь 3'};
@@ -626,12 +645,17 @@ const dateLabel=s=>s.day===day()?'Сегодня':s.day===day(1)?'Завтра':
 const times=s=>`${s.starts}–${s.ends}`;
 const fixtures=[
  ['Бариста на утро','food','Центральный',1,'08:00','14:00',650,2,'Готовить напитки и поддерживать порядок на баре. Нужен опыт работы с кофемашиной.'],
- ['Помощник на выставку','events','Василеостровский',1,'11:00','17:00',600,3,'Встречать гостей на регистрации и помогать с навигацией.'],
+ ['Помощник на выставку','events','Василеостровский',1,'11:00','17:00',600,3,'Встречать гостей на регистрации и помогать с навигацией.',{people:['worker2','owner']}],
  ['Комплектовщик на склад','logistics','Невский',1,'12:00','18:00',550,4,'Собирать заказы по списку. Инструктаж перед сменой.'],
  ['Помощник в магазине','retail','Приморский',2,'10:00','16:00',520,2,'Разложить товары и подготовить витрины. Оплата после смены.'],
- ['Грузчик на переезд','logistics','Петроградский',2,'13:00','17:00',750,2,'Перенести коробки и помочь с погрузкой.'],
- ['Администратор фотостудии','other','Московский',3,'10:00','17:00',600,1,'Встречать клиентов и готовить зал между съёмками.']
+ ['Грузчик на переезд','logistics','Петроградский',2,'13:00','17:00',750,2,'Перенести коробки и помочь с погрузкой.',{urgent:true}],
+ ['Администратор фотостудии','other','Московский',3,'10:00','17:00',600,1,'Встречать клиентов и готовить зал между съёмками.'],
+ // уже прошедшие смены, чтобы в демо была история
+ ['Промоутер у метро','events','Приморский',-2,'12:00','18:00',500,3,'Раздавать листовки у выхода из метро.',{people:['worker1','worker2','owner']}],
+ ['Сборщик заказов','logistics','Выборгский',-6,'09:00','15:00',560,4,'Собирать заказы на складе маркетплейса.',{people:['worker1','worker2','owner']}],
+ ['Официант на банкет','food','Центральный',-12,'17:00','23:00',700,5,'Обслуживать гостей на банкете.',{people:['worker1','owner']}]
 ];
+const plural=(n,f)=>{const a=Math.abs(n)%100,b=a%10;return f[a>10&&a<20?2:b===1?0:b>=2&&b<=4?1:2];};
 function el(tag,txt='',cls=''){const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e;}
 function icon(name){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),u=document.createElementNS(ns,'use');s.setAttribute('class','icon');s.setAttribute('aria-hidden','true');u.setAttribute('href',`#i-${name}`);s.append(u);return s;}
 for(const node of document.querySelectorAll('[data-icon]'))node.append(icon(node.dataset.icon));
@@ -646,7 +670,7 @@ const role=()=>state.mode==='hire'?'hire':'work', home=()=>role()==='hire'?'post
 function store(next){try{localStorage.setItem(key,JSON.stringify(next));state=next;return true;}catch{state=next;return false;}}
 function toast(text,persisted=true){clearTimeout(timer);$('toast').textContent=persisted?text:`${text} Браузер не сохранил изменения после закрытия.`;timer=setTimeout(()=>{$('toast').textContent='';},3300);}
 function tap(type='light'){try{tg?.HapticFeedback?.impactOccurred(type);}catch{}}
-function shifts(){const demo=fixtures.map(([title,category,district,delta,starts,ends,rate,capacity,details],n)=>{const d=day(delta);return {id:`demo-${n}-${d}`,demo:true,title,category,district,day:d,starts,ends,rate,capacity,details,people:[]};});const index=new Map(demo.map(s=>[s.id,s]));for(const s of Object.values(state.demo))index.set(s.id,s);return [...state.posts,...index.values()];}
+function shifts(){const demo=fixtures.map(([title,category,district,delta,starts,ends,rate,capacity,details,extra={}],n)=>{const d=day(delta);return {id:`demo-${n}-${d}`,demo:true,title,category,district,day:d,starts,ends,rate,capacity,details,...extra,people:[...(extra.people??[])]};});const index=new Map(demo.map(s=>[s.id,s]));for(const s of Object.values(state.demo))index.set(s.id,s);return [...state.posts,...index.values()];}
 function status(s){return s.withdrawn?'Снято':start(s)<=Date.now()?'Смена началась':!s.demo&&s.expires<=Date.now()?'Срок истёк':s.people.length>=s.capacity?'Нет мест':'';}
 const get=id=>shifts().find(s=>s.id===id);
 const saved=id=>(state.saved[persona()]??[]).includes(id);
@@ -656,23 +680,29 @@ function empty(glyph,title,copy,action){const box=el('div','','empty'), badge=el
 function card(s,mode){const own=s.author===persona(), j=el('article','','job'), main=el('button','','job-main'), content=el('span'), pay=el('span','','job-pay');main.type='button';main.addEventListener('click',()=>showJob(s.id,mode==='market'&&own?'posts':mode));
  content.append(el('span',s.title,'job-name'),el('span',`${dateLabel(s)} · ${times(s)} · ${s.district}`, 'job-meta'));
  pay.append(el('strong',rub(payout(s))),el('small',`${rub(s.rate)}/ч`));content.append(pay);
- let label=status(s), good=false;
- if(mode==='posts'){good=!label;label=`${label||'Опубликовано'} · записались ${s.people.length} из ${s.capacity}`;}
- else if(mode==='booked'){label=s.withdrawn?'Смена снята':start(s)<=Date.now()?'Смена началась':'Вы записаны';good=label==='Вы записаны';}
- else if(mode==='market'&&own){label='Ваше объявление';good=true;}
- if(label)content.append(el('span',label,`tag${good?' good':''}`));
+ const st=status(s), left=s.capacity-s.people.length, tags=[];
+ if(mode==='posts'){tags.push([`${st||'Опубликовано'} · записались ${s.people.length} из ${s.capacity}`,st?'':'good']);if(s.urgent&&!st)tags.push(['Срочно','hot']);}
+ else if(mode==='booked'){const t=s.withdrawn?'Смена снята':start(s)<=Date.now()?'Смена началась':'Вы записаны';tags.push([t,t==='Вы записаны'?'good':'']);}
+ else if(mode==='history')tags.push(['Отработано','good']);
+ else if(st)tags.push([st,'']);
+ else{if(mode==='market'&&own)tags.push(['Ваше объявление','good']);if(s.urgent)tags.push(['Срочно','hot']);if(left===1||(left===2&&s.people.length>0))tags.push([`Осталось ${left} ${plural(left,['место','места','мест'])}`,'warn']);}
+ if(tags.length){const box=el('span','','tags');for(const [t,c] of tags)box.append(el('span',t,`tag${c?' '+c:''}`));content.append(box);}
  main.append(tile(s.category),content);j.append(main);
- if(mode==='posts'||mode==='market'){const arrow=el('span','','job-arrow');arrow.setAttribute('aria-hidden','true');arrow.append(icon('right'));j.append(arrow);}else{const b=el('button','','icon-btn bookmark');b.type='button';b.setAttribute('aria-label','Закладка');b.setAttribute('aria-pressed',String(saved(s.id)));b.append(icon('save'));b.addEventListener('click',e=>{toggleSave(s.id);if(e.detail===0)[...document.querySelectorAll(`#${view} .bookmark`)].find(x=>x.dataset.id===s.id)?.focus({preventScroll:true});});b.dataset.id=s.id;j.append(b);}return j;}
+ if(['posts','market','history'].includes(mode)){const arrow=el('span','','job-arrow');arrow.setAttribute('aria-hidden','true');arrow.append(icon('right'));j.append(arrow);}else{const b=el('button','','icon-btn bookmark');b.type='button';b.setAttribute('aria-label','Закладка');b.setAttribute('aria-pressed',String(saved(s.id)));b.append(icon('save'));b.addEventListener('click',e=>{toggleSave(s.id);if(e.detail===0)[...document.querySelectorAll(`#${view} .bookmark`)].find(x=>x.dataset.id===s.id)?.focus({preventScroll:true});});b.dataset.id=s.id;j.append(b);}return j;}
 function resetFilters(){filters={district:'',when:'',sort:'date'};category='';$('search').value='';renderFeed();}
 function renderFeed(){const chips=[...$('chips').children];chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===category)));const q=$('search').value.trim().toLocaleLowerCase('ru');
  const f=filters,$list=$('feed-list');$('filter-dot').hidden=!(f.district||f.when||f.sort!=='date');
  const who=persona(), hire=role()==='hire';const found=shifts().filter(s=>!status(s)&&(hire||(!s.people.includes(who)&&s.author!==who))&&(!category||s.category===category)&&(!f.district||s.district===f.district)&&(!q||`${s.title} ${s.district} ${cats[s.category]?.[0]??''}`.toLocaleLowerCase('ru').includes(q))&&(!f.when||(f.when==='week'?s.day<=day(6):s.day===day(f.when==='today'?0:1))));
- found.sort((a,b)=>(f.sort==='payout'?payout(b)-payout(a):f.sort==='rate'?b.rate-a.rate:0)||start(a)-start(b));$('count').textContent=`Найдено: ${found.length}`;
+ found.sort((a,b)=>(f.sort==='payout'?payout(b)-payout(a):f.sort==='rate'?b.rate-a.rate:(!!b.urgent-!!a.urgent))||start(a)-start(b));$('count').textContent=`Найдено: ${found.length}`;
  $list.replaceChildren(...(found.length?found.map(s=>card(s,hire?'market':'feed')):[empty('search','Ничего не нашлось','Попробуйте изменить запрос или фильтры.',btn('Сбросить фильтры','secondary',resetFilters))]));}
-function renderMine(){for(const b of $('mine-tabs').children)b.setAttribute('aria-pressed',String(b.dataset.mine===mine));const who=persona(), list=shifts();
- if(mine!=='saved')mine='booked';const result=mine==='saved'?(state.saved[who]??[]).map(get).filter(Boolean):list.filter(s=>s.people.includes(who)).sort((a,b)=>start(a)-start(b));
- const [glyph,title,copy]=mine==='saved'?['save','Нет закладок','Сохраняйте интересные смены в ленте.']:['calendar','Пока без записей','Выберите смену в ленте и запишитесь.'];
- $('mine-list').replaceChildren(...(result.length?result.map(s=>card(s,mine)):[empty(glyph,title,copy,btn('Открыть ленту','secondary',()=>go('feed')))]));}
+function renderMine(){if(!['booked','history','saved'].includes(mine))mine='booked';for(const b of $('mine-tabs').children)b.setAttribute('aria-pressed',String(b.dataset.mine===mine));const who=persona(), now=Date.now(), list=shifts();
+ const result=mine==='saved'?(state.saved[who]??[]).map(get).filter(Boolean):mine==='history'?list.filter(s=>s.people.includes(who)&&!s.withdrawn&&end(s)<=now).sort((a,b)=>start(b)-start(a)):list.filter(s=>s.people.includes(who)&&end(s)>now).sort((a,b)=>start(a)-start(b));
+ const [glyph,title,copy]=mine==='saved'?['save','Нет закладок','Сохраняйте интересные смены в ленте.']:mine==='history'?['check','Пока нет отработанных смен','Здесь появятся смены, которые вы отработали, и ваш заработок.']:['calendar','Пока без записей','Выберите смену в ленте и запишитесь.'];
+ const nodes=result.length?result.map(s=>card(s,mine)):[empty(glyph,title,copy,btn('Открыть ленту','secondary',()=>go('feed')))];
+ if(mine==='history'&&result.length){const month=day().slice(0,7), inMonth=result.filter(s=>s.day.startsWith(month)), sum=a=>a.reduce((t,s)=>t+payout(s),0), box=el('div','','earn');
+  for(const [label,arr] of [['В этом месяце',inMonth],['Всего',result]]){const d=el('div');d.append(el('small',label),el('strong',rub(sum(arr))),el('span',`${arr.length} ${plural(arr.length,['смена','смены','смен'])}`));box.append(d);}
+  nodes.unshift(box);}
+ $('mine-list').replaceChildren(...nodes);}
 function renderPosts(){const list=state.posts.filter(s=>s.author===persona());$('posts-list').replaceChildren(...(list.length?list.map(s=>card(s,'posts')):[empty('case','Нет объявлений','Разместите смену, чтобы собрать команду.',btn('Разместить','secondary',()=>go('create')))]));}
 function applyMode(){const r=role();document.documentElement.dataset.mode=r;for(const n of document.querySelectorAll('[data-modes]'))n.hidden=!n.dataset.modes.split(' ').includes(r);
  document.querySelector('.tabbar [data-tab=feed]').lastChild.textContent=r==='hire'?'Рынок':'Смены';
@@ -686,7 +716,7 @@ for(const b of $('mine-tabs').children)b.onclick=()=>{mine=b.dataset.mine;render
 for(const b of $('mode-switch').children)b.onclick=()=>setMode(b.dataset.mode);
 for(const [id,label] of [['','Все'],...Object.entries(cats).map(([k,c])=>[k,c[0]])]){const b=el('button',label,'chip');b.type='button';b.dataset.category=id;b.onclick=()=>{category=id;renderFeed();};$('chips').append(b);}
 $('search').addEventListener('input',renderFeed);
-function showSheet(title,body,actions=[],rerender=null){$('sheet-title').textContent=title;$('sheet-body').replaceChildren(...body);$('sheet-actions').replaceChildren(...actions);$('sheet-actions').hidden=!actions.length;sheetRefresh=rerender;if(!sheet.open){sheet.showModal();sheet.focus({preventScroll:true});}syncBack();}
+function showSheet(title,body,actions=[],rerender=null){$('sheet-title').textContent=title;$('sheet-share').hidden=true;$('sheet-body').replaceChildren(...body);$('sheet-actions').replaceChildren(...actions);$('sheet-actions').hidden=!actions.length;sheetRefresh=rerender;if(!sheet.open){sheet.showModal();sheet.focus({preventScroll:true});}syncBack();}
 $('sheet-close').onclick=()=>sheet.close();sheet.addEventListener('close',()=>{if(!sheet.open){sheetRefresh=null;syncBack();}});
 function showFilters(focusDistrict=false){const f=$('filters-template').content.firstElementChild.cloneNode(true);for(const d of districts)f.elements.district.add(new Option(d,d));for(const k of Object.keys(filters))f.elements[k].value=filters[k];
  const apply=()=>{filters=Object.fromEntries(new FormData(f));sheet.close();if(view!=='feed')go('feed');else renderFeed();};f.onsubmit=e=>{e.preventDefault();apply();};
@@ -700,49 +730,69 @@ function changeBooking(id,join){const s=get(id), who=persona();if(!s)return;
  const ok=store(s.demo?{...state,demo:{...state.demo,[id]:item}}:{...state,posts:state.posts.map(p=>p.id===id?item:p)});
  sheet.close();tap('medium');if(join){mine='booked';go('mine');}else renderMine();toast(join?'Вы записаны на смену':'Запись отменена',ok);
 }
-function showJob(id,mode){const s=get(id);if(!s){sheet.close();return;}const who=persona(), minePost=s.author===who, booked=s.people.includes(who), closed=status(s);
+function openChat(contact,who='заказчиком'){tap();if(!contact){toast(`В демо контакта нет. В рабочей версии тут откроется чат с ${who} в Telegram`);return;}const url=`https://t.me/${contact}`;try{if(tg?.openTelegramLink){tg.openTelegramLink(url);return;}}catch{}window.open(url,'_blank','noopener');}
+function shareLink(s){return APP_LINK?`${APP_LINK}?startapp=${encodeURIComponent(s.id)}`:`${location.href.split('#')[0]}#shift=${encodeURIComponent(s.id)}`;}
+async function share(s){const url=shareLink(s), text=`${s.title} · ${dateLabel(s)}, ${times(s)} · ${rub(payout(s))} за смену`;tap();
+ if(tg?.openTelegramLink){try{tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);return;}catch{}}
+ try{await navigator.clipboard.writeText(url);toast('Ссылка на смену скопирована');return;}catch{}
+ try{await navigator.share({title:s.title,text,url});}catch{toast('Не получилось поделиться');}}
+function showJob(id,mode){const s=get(id);if(!s){sheet.close();return;}const who=persona(), minePost=s.author===who, booked=s.people.includes(who), closed=status(s), done=booked&&!s.withdrawn&&end(s)<=Date.now();
  const pay=el('div','','detail-pay');pay.append(el('strong',rub(payout(s))),el('span',`за смену · ${rub(s.rate)}/ч`));
- const remaining=s.capacity-s.people.length, body=[pay,row('calendar',`${dateLabel(s)}, ${times(s)} · по СПб`),row('pin',`${s.district} район`),row('people',closed||`Свободно мест: ${remaining} из ${s.capacity}`)];
+ const remaining=s.capacity-s.people.length, body=[pay,row('calendar',`${dateLabel(s)}, ${times(s)} · по СПб`),row('pin',`${s.district} район`),row('people',done?'Вы отработали эту смену':closed||`Осталось мест: ${remaining} из ${s.capacity}`)];
+ if(s.urgent&&!closed)body.push(row('bolt','Срочный набор'));
  if(s.details)body.push(el('p',s.details,'detail-copy'));const actions=[];
  if(minePost){
-   body.push(el('h3','Размещение'),el('p',`Демо оплачено: ${rub(s.price)}. Срок до ${stamp.format(s.expires)} по СПб.`, 'micro'),el('h3',`Записались: ${s.people.length} из ${s.capacity}`));
-   if(s.people.length){const list=el('ul','','micro');for(const p of s.people)list.append(el('li',people[p]??p));body.push(list);}
+   body.push(el('h3','Размещение'),el('p',`Демо оплачено: ${rub(s.price)}. Срок до ${stamp.format(s.expires)} по СПб.${s.urgent?' Срочно, первой в ленте.':''}`, 'micro'));
+   if(s.contact)body.push(el('p',`Контакт для исполнителей: @${s.contact}`,'micro'));
+   body.push(el('h3',`Записались: ${s.people.length} из ${s.capacity}`));
+   if(s.people.length){const list=el('div','','people-list');for(const p of s.people){const line=el('div','','person');line.append(el('span',people[p]??p),btn('Написать','secondary small',()=>openChat('','исполнителем')));list.append(line);}body.push(list);}
+   const active=!s.withdrawn&&start(s)>Date.now()&&s.expires>Date.now();
+   if(active&&!s.urgent)actions.push(btn(`Срочно · ${rub(BOOST)}`,'secondary',()=>{const t=el('div','','detail-pay');t.append(el('strong',rub(BOOST)),el('span','за продвижение'));showSheet('Сделать срочной?',[el('p','Смена получит плашку «Срочно» и будет показываться первой в ленте до конца срока размещения.'),t,el('p','Деньги не списываются, это демо.','micro')],[btn('Назад','secondary',()=>showJob(id,mode)),btn('Оплатить в демо','primary',()=>{const ok=store({...state,posts:state.posts.map(p=>p.id===id?{...p,urgent:true,price:p.price+BOOST}:p)});tap('medium');showJob(id,mode);refresh();toast('Смена поднята в ленте',ok);})]);}));
    if(!s.withdrawn&&start(s)>Date.now())actions.push(btn('Снять объявление','danger',()=>showSheet('Снять объявление?',[el('p','Оно исчезнет из ленты, а участники увидят, что смена снята.')],[btn('Назад','secondary',()=>showJob(id,mode)),btn('Да, снять','primary',()=>{const ok=store({...state,posts:state.posts.map(p=>p.id===id?{...p,withdrawn:true}:p)});sheet.close();refresh();toast('Объявление снято',ok);})])));
+ }else if(role()==='hire'){
+   body.push(el('p','Вы в режиме заказчика. Чтобы записаться на смену, переключитесь на «Ищу работу».','micro'));actions.push(btn('Перейти в режим исполнителя','secondary',()=>{setMode('work');showJob(id,'feed');}));
+ }else if(booked){
+   body.push(row('chat',s.contact?`Telegram заказчика: @${s.contact}`:'Контакт заказчика в демо не указан'));actions.push(btn('Написать заказчику','secondary',()=>openChat(s.contact)));
+   if(!s.withdrawn&&start(s)>Date.now())actions.push(btn('Отменить запись','danger',()=>showSheet('Отменить запись?',[el('p',`Место на смене «${s.title}» освободится.`)],[btn('Назад','secondary',()=>showJob(id,mode)),btn('Да, отменить','primary',()=>changeBooking(id,false))])));
  }else{
-   if(role()==='hire'){body.push(el('p','Вы в режиме заказчика. Чтобы записаться на смену, переключитесь на «Ищу работу».','micro'));actions.push(btn('Перейти в режим исполнителя','secondary',()=>{setMode('work');showJob(id,'feed');}));showSheet(s.title,body,actions,()=>showJob(id,mode));return;}
    const bookmark=btn(saved(id)?'Убрать закладку':'В закладки','secondary',()=>toggleSave(id));bookmark.setAttribute('aria-pressed',String(saved(id)));actions.push(bookmark);
-   if(booked&&!s.withdrawn&&start(s)>Date.now())actions.push(btn('Отменить запись','danger',()=>showSheet('Отменить запись?',[el('p',`Место на смене «${s.title}» освободится.`)],[btn('Назад','secondary',()=>showJob(id,mode)),btn('Да, отменить','primary',()=>changeBooking(id,false))])));
-   else if(!booked&&!closed)actions.push(btn('Записаться','primary',()=>changeBooking(id,true)));
+   if(!closed)actions.push(btn('Записаться','primary',()=>changeBooking(id,true)));
  }
  showSheet(s.title,body,actions,()=>showJob(id,mode));
+ const sh=$('sheet-share');sh.hidden=!!closed&&!minePost;sh.onclick=()=>share(s);
 }
-const fields=['title','district','category','day','starts','ends','rate','capacity','details'];
+function openFromLink(){let id='';try{id=decodeURIComponent(tg?.initDataUnsafe?.start_param||location.hash.match(/^#shift=(.+)$/)?.[1]||'');}catch{}if(!id||openFromLink.done===id)return;openFromLink.done=id;
+ try{if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);}catch{}
+ const s=get(id);if(!s){toast('Смена не найдена или уже удалена');return;}showJob(id,s.author===persona()?'posts':role()==='hire'?'market':'feed');}
+window.addEventListener('hashchange',openFromLink);
+const fields=['title','district','category','day','starts','ends','rate','capacity','details','contact'];
 for(const d of districts)form.elements.district.add(new Option(d,d));
 for(const [id,[title]] of Object.entries(cats))form.elements.category.add(new Option(title,id));
 for(const p of plans){const label=el('label','','plan'), radio=el('input'), info=el('span');radio.type='radio';radio.name='plan';radio.value=p.id;radio.defaultChecked=p.id==='day';info.append(el('b',p.title),el('small',p.note));label.append(radio,info,el('strong',rub(p.price)));$('plans').append(label);}
 function resetMin(){form.elements.day.min=day();}
 const chosen=()=>plans.find(p=>p.id===form.elements.plan.value)??plans[0];
-function draft(){return Object.fromEntries([...fields,'plan'].map(k=>[k,form.elements[k].value]));}
-function shiftData(){const {plan,...s}=draft();return {...s,title:s.title.trim(),details:s.details.trim(),rate:Number(s.rate),capacity:Number(s.capacity)};}
+function draft(){return {...Object.fromEntries([...fields,'plan'].map(k=>[k,form.elements[k].value])),boost:form.elements.boost.checked};}
+function shiftData(){const {plan,boost,...s}=draft();return {...s,title:s.title.trim(),details:s.details.trim(),contact:s.contact.trim().replace(/^@/,''),rate:Number(s.rate),capacity:Number(s.capacity)};}
+const total=()=>chosen().price+(form.elements.boost.checked?BOOST:0);
 function refreshEstimate(){const s=shiftData(), e=$('estimate');e.hidden=!(s.rate>0&&s.rate<=100000&&end(s)>start(s));e.textContent=e.hidden?'':`Исполнитель получит ${rub(payout(s))} за смену`;}
 function setError(note=''){$('form-error').hidden=!note;$('form-error').textContent=note;}
 function renderOrder(){const s=shiftData(), p=chosen();$('create-summary').replaceChildren(el('strong',s.title),el('p',`${dateLabel(s)} · ${times(s)} · ${s.district}`),el('p',`Исполнителю: ${rub(payout(s))} за смену`));const before=start(s)<Date.now()+p.days*DAY;
  $('plan-note').textContent=before?'Смена начинается раньше окончания тарифа. С её начала объявление скроется из ленты.':'Срок размещения отсчитывается с оплаты. Набор закрывается, когда места заняты.';
- $('create-next').textContent=`К демооплате · ${rub(p.price)}`;
+ $('create-next').textContent=`К демооплате · ${rub(total())}`;
 }
 function setStep(next,focus=false){step=next;setError();$('step-one').hidden=step!==1;$('step-two').hidden=step!==2;$('create-back').hidden=step===1;
  $('step-label').textContent=step===1?'Шаг 1 из 2 · О смене':'Шаг 2 из 2 · Тариф';[...$('progress').children].forEach((s,i)=>s.classList.toggle('on',i<step));
  $('create-next').textContent='Выбрать тариф';if(step===2)renderOrder();syncBack();if(focus){window.scrollTo(0,0);$('create').querySelector('h1').focus({preventScroll:true});}}
-function initForm(){form.reset();resetMin();form.elements.day.value=day(1);const savedDraft=state.draft??{};for(const k of fields)if(typeof savedDraft[k]==='string')form.elements[k].value=savedDraft[k];if(plans.some(p=>p.id===savedDraft.plan))form.elements.plan.value=savedDraft.plan;refreshEstimate();setStep(1);}
+function initForm(){form.reset();resetMin();form.elements.day.value=day(1);const savedDraft=state.draft??{};for(const k of fields)if(typeof savedDraft[k]==='string')form.elements[k].value=savedDraft[k];if(plans.some(p=>p.id===savedDraft.plan))form.elements.plan.value=savedDraft.plan;form.elements.boost.checked=savedDraft.boost===true;if(!form.elements.contact.value&&tg?.initDataUnsafe?.user?.username)form.elements.contact.value='@'+tg.initDataUnsafe.user.username;refreshEstimate();setStep(1);}
 form.addEventListener('input',()=>{store({...state,draft:draft()});setError();refreshEstimate();if(step===2)renderOrder();});
 $('create-back').onclick=()=>setStep(1,true);
 function validate(){resetMin();for(const field of fields)if(!form.elements[field].checkValidity()){if(step!==1)setStep(1);form.elements[field].reportValidity();return null;}
  const s=shiftData();if(s.title.length<2){if(step!==1)setStep(1);setError('Введите название смены.');form.elements.title.focus();return null;}
  if(!(start(s)>Date.now()&&end(s)>start(s))){if(step!==1)setStep(1);setError('Выберите время в будущем. Смена должна закончиться в день начала.');form.elements.starts.focus();return null;}return s;}
 form.noValidate=true;
-form.addEventListener('submit',e=>{e.preventDefault();const s=validate();if(!s)return;if(step===1){tap();setStep(2,true);return;}const p=chosen(), t=el('div','','detail-pay');t.append(el('strong',rub(p.price)),el('span',`за размещение · ${p.title}`));
+form.addEventListener('submit',e=>{e.preventDefault();const s=validate();if(!s)return;if(step===1){tap();setStep(2,true);return;}const p=chosen(), boost=form.elements.boost.checked, price=total(), t=el('div','','detail-pay');t.append(el('strong',rub(price)),el('span',`за размещение · ${p.title}${boost?' + срочно':''}`));
  showSheet('Подтвердить демооплату',[el('p',s.title,'detail-copy'),t,el('p','Деньги не списываются. После подтверждения объявление появится в локальной ленте.', 'micro')],[btn('Назад','secondary',()=>sheet.close()),btn('Оплатить в демо','primary',()=>{if(!sheet.open)return;sheet.close();const data=validate();if(!data)return;const now=Date.now(), id=globalThis.crypto?.randomUUID?.()??`shift-${now}-${Math.random().toString(36).slice(2)}`;
- const post={...data,id,author:persona(),people:[],price:p.price,paidAt:now,expires:now+p.days*DAY};const ok=store({...state,posts:[post,...state.posts],draft:{}});initForm();go('posts');tap('medium');toast('Объявление опубликовано',ok);})]);});
+ const post={...data,id,author:persona(),people:[],price,urgent:boost,paidAt:now,expires:now+p.days*DAY};const ok=store({...state,posts:[post,...state.posts],draft:{}});initForm();go('posts');tap('medium');toast('Объявление опубликовано',ok);})]);});
 const systemTheme=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){const selected=state.theme??'system', dark=selected==='dark'||(selected==='system'&&(tg?tg.colorScheme==='dark':systemTheme.matches));document.documentElement.dataset.theme=dark?'dark':'light';const color=dark?'#151420':'#f6f4ff';document.querySelector('meta[name="theme-color"]').content=color;try{tg?.setHeaderColor(color);tg?.setBackgroundColor(color);tg?.setBottomBarColor?.(color);}catch{}}
 function applyProfile(){ $('persona').value=persona();$('theme').value=state.theme??'system';$('profile-name').textContent=tg?.initDataUnsafe?.user?.first_name||'Локальный профиль';}
@@ -752,12 +802,12 @@ systemTheme.addEventListener('change',applyTheme);
 function back(){if(sheet.open)sheet.close();else if(view==='create'&&step===2)setStep(1,true);else if(view!==home())go(home());}
 function syncBack(){try{if(sheet.open||view!==home())tg?.BackButton?.show();else tg?.BackButton?.hide();}catch{}}
 function applyInsets(){for(const edge of ['top','bottom']){const px=(tg?.safeAreaInset?.[edge]??0)+(tg?.contentSafeAreaInset?.[edge]??0);document.documentElement.style.setProperty(`--tg-safe-${edge}`,`${px}px`);}}
-function connect(){const app=window.Telegram?.WebApp;if(!app?.initData)return;tg=app;try{tg.ready();tg.expand();tg.BackButton?.onClick(back);tg.onEvent('themeChanged',applyTheme);tg.onEvent('safeAreaChanged',applyInsets);tg.onEvent('contentSafeAreaChanged',applyInsets);}catch{}applyTheme();applyProfile();applyInsets();syncBack();}
+function connect(){const app=window.Telegram?.WebApp;if(!app?.initData)return;tg=app;try{tg.ready();tg.expand();tg.BackButton?.onClick(back);tg.onEvent('themeChanged',applyTheme);tg.onEvent('safeAreaChanged',applyInsets);tg.onEvent('contentSafeAreaChanged',applyInsets);}catch{}applyTheme();applyProfile();applyInsets();syncBack();const u=tg.initDataUnsafe?.user?.username;if(u&&!form.elements.contact.value)form.elements.contact.value='@'+u;openFromLink();}
 if(location.protocol==='https:'){const sdk=document.createElement('script');sdk.src='https://telegram.org/js/telegram-web-app.js';sdk.async=true;sdk.onload=connect;document.head.append(sdk);}
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null){state=read();applyProfile();applyTheme();applyMode();if(document.querySelector(`.tabbar [data-tab=${view}]`)?.hidden)go(home(),false);else refresh();}});
 window.addEventListener('focus',()=>{if(!sheet.open)refresh();});
 setInterval(()=>{if(!sheet.open&&!document.activeElement?.closest('.list'))refresh();},30000);
-initForm();applyProfile();applyTheme();applyMode();go(home(),false);
+initForm();applyProfile();applyTheme();applyMode();go(home(),false);openFromLink();
 </script>
 </body>
 </html>
