@@ -584,6 +584,14 @@ body:has(.onboarding:not([hidden])){overflow:hidden}
 :root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
 .pin-row,.home-row,.route-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .home-row b{font-size:.8rem;font-weight:600}
+.support-btn{width:100%;margin-top:10px}
+.faq{display:grid;gap:6px}
+.faq details{padding:11px 12px;border:1px solid var(--line);border-radius:14px}
+.faq summary{cursor:pointer;font-weight:600;font-size:.92rem;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:right;color:var(--muted)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin-top:6px;color:var(--muted);font-size:.86rem}
 .ob-again{justify-self:start;margin-top:4px;padding:0;min-height:40px;border:0;background:none;color:var(--accent);font-weight:600;font-size:.85rem}
 .mode-badge{align-self:center;margin-left:-2px;padding:3px 8px;border-radius:999px;background:var(--lime);color:#1d2a05;font-size:.66rem;font-weight:700;letter-spacing:0;line-height:1.3;white-space:nowrap}
 .brand{min-width:0}
@@ -650,7 +658,7 @@ body:has(.onboarding:not([hidden])){overflow:hidden}
 <label>Telegram для связи<input name="contact" placeholder="@username" maxlength="33" pattern="@?[A-Za-z0-9_]{5,32}" autocomplete="off" spellcheck="false"></label><p class="micro form-hint">Увидят только записавшиеся исполнители.</p></div>
 <div id="step-two" hidden><div id="create-summary" class="order-summary"></div><fieldset><legend>Срок размещения</legend><div id="plans" class="plans"></div></fieldset><fieldset><legend>Продвижение</legend><label class="plan"><input type="checkbox" name="boost"><span><b>Срочно</b><small>Плашка «Срочно» и показ первой в ленте</small></span><strong>+150 ₽</strong></label></fieldset><p class="micro tariff-note" id="plan-note"></p></div>
 <p id="form-error" class="error" role="alert" hidden></p><div class="form-actions"><button id="create-back" type="button" class="button secondary" hidden>Назад</button><button id="create-next" type="button" class="button primary">Выбрать тариф</button></div></form></section>
-<section id="profile" hidden><div class="page-head"><h1 tabindex="-1">Профиль</h1></div><div class="profile-card"><span class="tile tint-violet" data-icon="user"></span><div><h2 id="profile-name">Локальный профиль</h2><p class="micro" id="profile-note">Демо · данные в этом браузере</p></div></div><div id="mode-switch" class="segments" aria-label="Режим"><button type="button" data-mode="work">Ищу работу</button><button type="button" data-mode="hire">Нанимаю</button></div><div class="settings"><label>Тестовый пользователь<select id="persona"><option value="worker1">Пользователь 1</option><option value="worker2">Пользователь 2</option><option value="owner">Пользователь 3</option></select></label><label>Оформление<select id="theme"><option value="system">Системное</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label><div class="home-row"><div><b>Откуда еду</b><p class="micro" id="home-note">Не указано</p></div><button type="button" class="button secondary small" id="home-set">Указать</button></div></div><button type="button" class="ob-again" id="ob-again">Показать приветствие заново</button><button type="button" class="ob-again" id="reset-demo" style="color:var(--bad)">Сбросить все данные демо</button><p class="profile-hint micro">В демо можно переключать пользователя и режим, чтобы посмотреть смену с обеих сторон. Реальных списаний нет.</p></section>
+<section id="profile" hidden><div class="page-head"><h1 tabindex="-1">Профиль</h1></div><div class="profile-card"><span class="tile tint-violet" data-icon="user"></span><div><h2 id="profile-name">Локальный профиль</h2><p class="micro" id="profile-note">Демо · данные в этом браузере</p></div></div><div id="mode-switch" class="segments" aria-label="Режим"><button type="button" data-mode="work">Ищу работу</button><button type="button" data-mode="hire">Нанимаю</button></div><div class="settings"><label>Тестовый пользователь<select id="persona"><option value="worker1">Пользователь 1</option><option value="worker2">Пользователь 2</option><option value="owner">Пользователь 3</option></select></label><label>Оформление<select id="theme"><option value="system">Системное</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label><div class="home-row"><div><b>Откуда еду</b><p class="micro" id="home-note">Не указано</p></div><button type="button" class="button secondary small" id="home-set">Указать</button></div></div><button type="button" class="choice support-btn" id="support"><span class="tile tint-mint" data-icon="chat"></span><span><b>Поддержка</b><small>Вопросы, проблемы со сменой, идеи</small></span><span data-icon="right"></span></button><button type="button" class="ob-again" id="ob-again">Показать приветствие заново</button><button type="button" class="ob-again" id="reset-demo" style="color:var(--bad)">Сбросить все данные демо</button><p class="profile-hint micro">В демо можно переключать пользователя и режим, чтобы посмотреть смену с обеих сторон. Реальных списаний нет.</p></section>
 </main>
 <nav class="tabbar" aria-label="Главное меню"><button type="button" data-tab="posts" data-modes="hire" hidden><span data-icon="case"></span>Объявления</button><button type="button" data-tab="feed"><span data-icon="search"></span>Смены</button><button type="button" data-tab="mine" data-modes="work"><span data-icon="calendar"></span>Мои</button><button type="button" data-tab="create" data-modes="hire" hidden><span data-icon="plus"></span>Разместить</button><button type="button" data-tab="profile"><span data-icon="user"></span>Профиль</button></nav>
 </div>
@@ -675,6 +683,8 @@ const $=id=>document.getElementById(id), form=$('create-form'), sheet=$('sheet')
 const DAY=86400000, key='smena-mini-v1', BOOST=150;
 // Ссылка на мини-апп из BotFather, например 'https://t.me/smena_bot/app'. Пока пусто, «Поделиться» даёт ссылку на этот файл.
 const APP_LINK='';
+// Юзернейм аккаунта или бота поддержки без @, например 'smena_support'. Пока пусто, кнопка показывает подсказку.
+const SUPPORT_USERNAME='';
 const districts='Адмиралтейский Василеостровский Выборгский Калининский Кировский Колпинский Красногвардейский Красносельский Кронштадтский Курортный Московский Невский Петроградский Петродворцовый Приморский Пушкинский Фрунзенский Центральный'.split(' ');
 const cats={events:['События','spark','violet'],food:['Кафе','cup','peach'],logistics:['Склад и доставка','box','mint'],retail:['Магазины','bag','blue'],other:['Другое','case','pink']};
 const people={worker1:'Пользователь 1',worker2:'Пользователь 2',owner:'Пользователь 3'};
@@ -928,6 +938,15 @@ $('ob-skip').onclick=finishOnboarding;
 $('ob-locate').onclick=()=>locate(p=>{store({...state,home:p});applyProfile();finishOnboarding();toast('Местоположение сохранено');});
 $('ob-map').onclick=()=>pickPoint('Откуда вы едете',null,p=>{store({...state,home:p});applyProfile();finishOnboarding();toast('Точка сохранена');});
 $('ob-again').onclick=showOnboarding;
+const FAQ=[
+ ['Как отменить запись на смену?','Откройте смену во вкладке «Мои» и нажмите «Отменить запись». Отменить можно до начала смены.'],
+ ['Когда придут деньги?','Срок выплаты указан в карточке смены, его задаёт заказчик. Если срок прошёл, а оплаты нет, напишите заказчику через кнопку в карточке, а потом нам.'],
+ ['Смена не состоялась или заказчик не заплатил','Напишите в поддержку: название смены, дату и что случилось. Разберёмся с заказчиком.'],
+ ['Как снять своё объявление?','В режиме «Нанимаю» откройте его во вкладке «Объявления» и нажмите «Снять объявление».'],
+ ['Нашёл подозрительное объявление','Напишите нам название смены и что не так. Проверим и снимем, если это обман.']];
+function showSupport(){const faq=el('div','','faq');for(const [q,a] of FAQ){const d=el('details');d.append(el('summary',q),el('p',a));faq.append(d);}
+ showSheet('Поддержка',[el('p','Частые вопросы','micro'),faq,el('p','Не нашли ответ? Напишите нам в Telegram, обычно отвечаем в течение дня.','micro')],[btn('Написать в поддержку','primary',()=>openChat(SUPPORT_USERNAME,'поддержкой'))]);}
+$('support').onclick=showSupport;
 $('reset-demo').onclick=()=>showSheet('Сбросить данные?',[el('p','Удалятся ваши объявления, записи, закладки, черновик и настройки в этом браузере.')],[btn('Отмена','secondary',()=>sheet.close()),btn('Сбросить','primary',()=>{try{localStorage.removeItem(key);}catch{}location.reload();})]);
 function back(){if(sheet.open)sheet.close();else if(!$('onboarding').hidden){if(!$('ob-step2').hidden){$('ob-step2').hidden=true;$('ob-step1').hidden=false;syncBack();}}else if(view==='create'&&step===2)setStep(1,true);else if(view!==home())go(home());}
 function syncBack(){try{const ob=!$('onboarding').hidden;if(sheet.open||(ob?!$('ob-step2').hidden:view!==home()))tg?.BackButton?.show();else tg?.BackButton?.hide();}catch{}}
