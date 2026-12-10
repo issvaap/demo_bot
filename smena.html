@@ -233,7 +233,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .faq details p{margin-top:8px;color:var(--ink-2);font-size:14px;line-height:20px}
 
 /* история заработка */
-.earn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.earn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .earn>div{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .earn small{display:block;color:var(--ink-2);font-size:13px;line-height:18px}
 .earn strong{display:block;margin-top:4px;font-size:24px;line-height:28px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -376,7 +376,7 @@ button.ticket{cursor:pointer}
 <div class="section-row"><h2 class="display">Открытые смены</h2><span id="count" class="micro" aria-live="polite"></span></div>
 <div id="feed-list" class="list"></div>
 </section>
-<section id="mine" hidden><div class="page-head"><h1 tabindex="-1">Мои смены</h1><p>Записи, отработанные смены и закладки</p></div><div id="mine-tabs" class="segments" aria-label="Мои смены"><button type="button" data-mine="booked">Записи</button><button type="button" data-mine="history">История</button><button type="button" data-mine="saved">Закладки</button></div><div id="mine-list" class="list"></div></section>
+<section id="mine" hidden><div class="page-head"><h1 tabindex="-1">Мои смены</h1><p>Записи, отработанные смены и закладки</p></div><div id="earn" class="earn"></div><div id="mine-tabs" class="segments" aria-label="Мои смены"><button type="button" data-mine="booked">Записи</button><button type="button" data-mine="history">История</button><button type="button" data-mine="saved">Закладки</button></div><div id="mine-list" class="list"></div></section>
 <section id="posts" hidden><div class="page-head"><h1 tabindex="-1">Мои объявления</h1><p>Смены, которые вы разместили, и кто на них записался</p></div><div id="posts-list" class="list"></div></section>
 <section id="create" hidden><div class="page-head"><h1 tabindex="-1">Новая смена</h1><p id="step-label"></p></div><div class="progress" id="progress" aria-hidden="true"><span></span><span></span></div>
 <form id="create-form"><div id="step-one" class="form-card">
@@ -504,14 +504,15 @@ function renderHero(){if(role()==='hire')return;{const h=Number(new Intl.DateTim
  const pays=open.map(payout), lo=Math.min(...pays), hi=Math.max(...pays);
  $('hero-stats').textContent=`${open.length} ${plural(open.length,['открытая смена','открытые смены','открытых смен'])} · ${lo===hi?rub(lo):`от ${rub(lo)} до ${rub(hi)}`} за смену`;
  const s=open[0], t=ticket(s,`Ближайшая · ${dateLabel(s).toLocaleLowerCase('ru')}`,'button');t.id='next-shift';t.onclick=()=>showJob(s.id,'feed');box.replaceWith(t);}
+function renderEarn(done){const month=day().slice(0,7), inMonth=done.filter(s=>s.day.startsWith(month)), sum=a=>a.reduce((t,s)=>t+payout(s),0), box=$('earn');
+ const months=['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'], pm=new Date(Date.parse(month+'-15')-31*DAY).toISOString().slice(0,7), prev=sum(done.filter(s=>s.day.startsWith(pm)));
+ const cards=[];for(const [label,arr] of [['В этом месяце',inMonth],['Всего',done]]){const d=el('div');d.append(el('small',label),el('strong',rub(sum(arr))),el('span',`${arr.length} ${plural(arr.length,['смена','смены','смен'])}`));if(arr===inMonth&&prev)d.append(el('span',`в ${months[Number(pm.slice(5))-1]} было ${rub(prev)}`,'micro earn-note'));cards.push(d);}
+ box.replaceChildren(...cards);}
 function renderMine(){if(!['booked','history','saved'].includes(mine))mine='booked';for(const b of $('mine-tabs').children)b.setAttribute('aria-pressed',String(b.dataset.mine===mine));const who=persona(), now=Date.now(), list=shifts();
  const result=mine==='saved'?(state.saved[who]??[]).map(get).filter(Boolean):mine==='history'?list.filter(s=>s.people.includes(who)&&!s.withdrawn&&end(s)<=now).sort((a,b)=>start(b)-start(a)):list.filter(s=>s.people.includes(who)&&end(s)>now).sort((a,b)=>start(a)-start(b));
  const [glyph,title,copy]=mine==='saved'?['save','Нет закладок','Сохраняйте интересные смены в ленте']:mine==='history'?['check','Пока нет отработанных смен','Здесь появятся смены, которые вы отработали, и ваш заработок']:['calendar','Пока без записей','Выберите смену в ленте и запишитесь'];
  const nodes=result.length?result.map(s=>card(s,mine)):[empty(glyph,title,copy,btn('Открыть ленту','secondary',()=>go('feed')))];
- if(mine==='history'&&result.length){const month=day().slice(0,7), inMonth=result.filter(s=>s.day.startsWith(month)), sum=a=>a.reduce((t,s)=>t+payout(s),0), box=el('div','','earn');
-  const months=['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'], pm=new Date(Date.parse(month+'-15')-31*DAY).toISOString().slice(0,7), prev=sum(result.filter(s=>s.day.startsWith(pm)));
-  for(const [label,arr] of [['В этом месяце',inMonth],['Всего',result]]){const d=el('div');d.append(el('small',label),el('strong',rub(sum(arr))),el('span',`${arr.length} ${plural(arr.length,['смена','смены','смен'])}`));if(arr===inMonth&&prev)d.append(el('span',`в ${months[Number(pm.slice(5))-1]} было ${rub(prev)}`,'micro earn-note'));box.append(d);}
-  nodes.unshift(box);}
+ renderEarn(list.filter(s=>s.people.includes(who)&&!s.withdrawn&&end(s)<=now));
  $('mine-list').replaceChildren(...nodes);}
 function renderPosts(){const list=state.posts.filter(s=>s.author===persona());$('posts-list').replaceChildren(...(list.length?list.map(s=>card(s,'posts')):[empty('case','Нет объявлений','Разместите смену, чтобы собрать команду',btn('Разместить','secondary',()=>go('create')))]));}
 function applyMode(){const r=role();document.documentElement.dataset.mode=r;for(const n of document.querySelectorAll('[data-modes]'))n.hidden=!n.dataset.modes.split(' ').includes(r);
