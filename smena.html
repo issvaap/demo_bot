@@ -867,7 +867,9 @@ function pickSug(it,keepText=false){if(!keepText)addrIn.value=it.main;form.eleme
 function renderSug(){if(!sugItems.length||document.activeElement!==addrIn){closeSug();return;}
  sugBox.replaceChildren(...sugItems.map(it=>{const b=el('button','','sug-item');b.type='button';b.setAttribute('role','option');b.append(el('b',it.main));if(it.extra)b.append(el('small',it.extra));b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>pickSug(it));return b;}),el('span','Подсказки: Photon · © OpenStreetMap','sug-foot'));sugBox.hidden=false;}
 addrIn.addEventListener('input',()=>{clearTimeout(sugTimer);const q=addrIn.value.trim();if(q.length<3){sugItems=[];closeSug();return;}
- sugTimer=setTimeout(async()=>{try{const items=await fetchSug(q);sugQuery=q;sugItems=items;renderSug();}catch(e){if(e.name!=='AbortError'){sugItems=[];closeSug();}}},350);});
+ sugTimer=setTimeout(async()=>{try{let items=await fetchSug(q);
+  // «30к2», «30 корп 2», «30 лит А»: если по полному номеру пусто, ищем без корпуса/литеры
+  const short=q.replace(/(\d+)\s*(к|корп|корпус|лит|литера|стр|строение)\.?\s*\S+$/i,'$1');if(!items.length&&short!==q)items=await fetchSug(short);sugQuery=q;sugItems=items;renderSug();}catch(e){if(e.name!=='AbortError'){sugItems=[];closeSug();}}},350);});
 addrIn.addEventListener('focus',()=>{if(sugItems.length&&sugQuery===addrIn.value.trim())renderSug();});
 addrIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!sugBox.hidden&&sugItems[0]){e.preventDefault();e.stopPropagation();pickSug(sugItems[0]);}else if(e.key==='Escape')closeSug();else if(e.key==='ArrowDown'&&!sugBox.hidden){e.preventDefault();sugBox.querySelector('.sug-item')?.focus();}});
 sugBox.addEventListener('keydown',e=>{const items=[...sugBox.querySelectorAll('.sug-item')], i=items.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();items[i+1]?.focus();}else if(e.key==='ArrowUp'){e.preventDefault();(items[i-1]??addrIn).focus();}else if(e.key==='Escape'){closeSug();addrIn.focus();}});
