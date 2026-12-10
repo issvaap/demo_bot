@@ -555,6 +555,28 @@ dialog::backdrop{
 .person{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 5px 5px 12px;border:1px solid var(--line);border-radius:14px;font-size:.88rem}
 .button.small{min-height:36px;padding:4px 12px;border-radius:12px;font-size:.8rem}
 .form-hint{margin-top:-6px}
+.toast{z-index:30}
+h1[tabindex="-1"]:focus{outline:none}
+body:has(.onboarding:not([hidden])){overflow:hidden}
+.onboarding{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:auto;padding:calc(24px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));background:radial-gradient(circle at 15% 0%, rgba(217,255,114,.18), transparent 240px),radial-gradient(circle at 95% 20%, rgba(103,83,255,.2), transparent 280px),var(--bg)}
+.ob-inner{width:min(100%,440px);display:grid;gap:12px}
+.ob-inner h1{margin-top:14px;font-size:2rem;font-weight:800;letter-spacing:-.035em;line-height:1.08}
+.ob-inner>p{color:var(--muted);margin-bottom:6px}
+.ob-inner>.micro{text-align:center;margin-top:4px}
+.choice{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:16px;text-align:left;border:1px solid var(--line);border-radius:22px;background:var(--surface-solid);box-shadow:var(--shadow-soft)}
+.choice b{display:block;font-size:1.05rem;font-weight:700}
+.choice small{display:block;margin-top:2px;color:var(--muted);font-size:.82rem}
+.choice>span:last-child{color:var(--muted)}
+.ob-skip{min-height:44px;border:0;background:none;color:var(--muted);font-weight:600}
+.map{height:340px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--soft)}
+.map.mini{height:170px}
+.map-fail{display:grid;place-items:center;padding:16px;text-align:center;height:auto}
+.leaflet-container{font:inherit;background:var(--soft)}
+.leaflet-control-attribution{font-size:.6rem}
+:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
+.pin-row,.home-row,.route-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.home-row b{font-size:.8rem;font-weight:600}
+.ob-again{justify-self:start;margin-top:4px;padding:0;min-height:40px;border:0;background:none;color:var(--accent);font-weight:600;font-size:.85rem}
 .mode-badge{align-self:center;margin-left:-2px;padding:3px 8px;border-radius:999px;background:var(--lime);color:#1d2a05;font-size:.66rem;font-weight:700;letter-spacing:0;line-height:1.3;white-space:nowrap}
 .brand{min-width:0}
 @media(max-width:400px){.location{font-size:.74rem;padding:0 8px}}
@@ -614,15 +636,24 @@ dialog::backdrop{
 <div class="pair"><label>С<input name="starts" type="time" value="09:00" required></label><label>До<input name="ends" type="time" value="17:00" required></label></div>
 <label>Ставка исполнителя, ₽/ч<input name="rate" type="number" min="1" max="100000" inputmode="numeric" placeholder="600" required></label>
 <p id="estimate" class="estimate" hidden></p><label>Адрес и условия <textarea name="details" rows="3" maxlength="600" placeholder="Где встречаемся и что нужно сделать"></textarea></label>
+<label>Адрес<input name="address" placeholder="Например, Комендантский пр., 17" maxlength="120" autocomplete="off"></label><input type="hidden" name="lat"><input type="hidden" name="lon"><div class="pin-row"><span class="micro" id="pin-note">Точка на карте не выбрана</span><button type="button" class="button secondary small" id="pin-set">Указать на карте</button></div>
 <label>Telegram для связи<input name="contact" placeholder="@username" maxlength="33" pattern="@?[A-Za-z0-9_]{5,32}" autocomplete="off" spellcheck="false"></label><p class="micro form-hint">Увидят только записавшиеся исполнители.</p></div>
 <div id="step-two" hidden><div id="create-summary" class="order-summary"></div><fieldset><legend>Срок размещения</legend><div id="plans" class="plans"></div></fieldset><fieldset><legend>Продвижение</legend><label class="plan"><input type="checkbox" name="boost"><span><b>Срочно</b><small>Плашка «Срочно» и показ первой в ленте</small></span><strong>+150 ₽</strong></label></fieldset><p class="micro tariff-note" id="plan-note"></p></div>
 <p id="form-error" class="error" role="alert" hidden></p><div class="form-actions"><button id="create-back" type="button" class="button secondary" hidden>Назад</button><button id="create-next" type="submit" class="button primary">Выбрать тариф</button></div></form></section>
-<section id="profile" hidden><div class="page-head"><h1 tabindex="-1">Профиль</h1></div><div class="profile-card"><span class="tile tint-violet" data-icon="user"></span><div><h2 id="profile-name">Локальный профиль</h2><p class="micro" id="profile-note">Демо · данные в этом браузере</p></div></div><div id="mode-switch" class="segments" aria-label="Режим"><button type="button" data-mode="work">Ищу работу</button><button type="button" data-mode="hire">Нанимаю</button></div><div class="settings"><label>Тестовый пользователь<select id="persona"><option value="worker1">Пользователь 1</option><option value="worker2">Пользователь 2</option><option value="owner">Пользователь 3</option></select></label><label>Оформление<select id="theme"><option value="system">Системное</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label></div><p class="profile-hint micro">В демо можно переключать пользователя и режим, чтобы посмотреть смену с обеих сторон. Реальных списаний нет.</p></section>
+<section id="profile" hidden><div class="page-head"><h1 tabindex="-1">Профиль</h1></div><div class="profile-card"><span class="tile tint-violet" data-icon="user"></span><div><h2 id="profile-name">Локальный профиль</h2><p class="micro" id="profile-note">Демо · данные в этом браузере</p></div></div><div id="mode-switch" class="segments" aria-label="Режим"><button type="button" data-mode="work">Ищу работу</button><button type="button" data-mode="hire">Нанимаю</button></div><div class="settings"><label>Тестовый пользователь<select id="persona"><option value="worker1">Пользователь 1</option><option value="worker2">Пользователь 2</option><option value="owner">Пользователь 3</option></select></label><label>Оформление<select id="theme"><option value="system">Системное</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label><div class="home-row"><div><b>Откуда еду</b><p class="micro" id="home-note">Не указано</p></div><button type="button" class="button secondary small" id="home-set">Указать</button></div></div><button type="button" class="ob-again" id="ob-again">Показать приветствие заново</button><p class="profile-hint micro">В демо можно переключать пользователя и режим, чтобы посмотреть смену с обеих сторон. Реальных списаний нет.</p></section>
 </main>
 <nav class="tabbar" aria-label="Главное меню"><button type="button" data-tab="posts" data-modes="hire" hidden><span data-icon="case"></span>Объявления</button><button type="button" data-tab="feed"><span data-icon="search"></span>Смены</button><button type="button" data-tab="mine" data-modes="work"><span data-icon="calendar"></span>Мои</button><button type="button" data-tab="create" data-modes="hire" hidden><span data-icon="plus"></span>Разместить</button><button type="button" data-tab="profile"><span data-icon="user"></span>Профиль</button></nav>
 </div>
 <dialog id="sheet" aria-labelledby="sheet-title" tabindex="-1"><div class="sheet-top"><div class="handle" aria-hidden="true"></div><div class="sheet-heading"><h2 id="sheet-title"></h2><div class="sheet-tools"><button type="button" id="sheet-share" class="icon-btn" aria-label="Поделиться сменой" data-icon="share" hidden></button><button type="button" id="sheet-close" class="icon-btn" aria-label="Закрыть" data-icon="close"></button></div></div></div><div id="sheet-body" class="sheet-body"></div><div id="sheet-actions" class="sheet-actions" hidden></div></dialog>
-<template id="filters-template"><form class="filter-form"><label>Район<select name="district"><option value="">Все районы</option></select></label><label>Дата<select name="when"><option value="">Любая</option><option value="today">Сегодня</option><option value="tomorrow">Завтра</option><option value="week">Ближайшие 7 дней</option></select></label><label>Сортировка<select name="sort"><option value="date">Сначала ближайшие</option><option value="payout">По оплате за смену</option><option value="rate">По ставке в час</option></select></label></form></template>
+<template id="filters-template"><form class="filter-form"><label>Район<select name="district"><option value="">Все районы</option></select></label><label>Дата<select name="when"><option value="">Любая</option><option value="today">Сегодня</option><option value="tomorrow">Завтра</option><option value="week">Ближайшие 7 дней</option></select></label><label>Сортировка<select name="sort"><option value="date">Сначала ближайшие</option><option value="payout">По оплате за смену</option><option value="rate">По ставке в час</option><option value="near">Ближе ко мне</option></select></label></form></template>
+<div id="onboarding" class="onboarding" hidden>
+<div class="ob-inner" id="ob-step1"><div class="brand"><span class="brand-icon" data-icon="bolt"></span><span>смена<span class="dot">.</span></span></div><h1 tabindex="-1">Подработка на день в Петербурге</h1><p>Что вы хотите сделать?</p>
+<button type="button" class="choice" data-choose="work"><span class="tile tint-violet" data-icon="search"></span><span><b>Найти подработку</b><small>Смены на день, оплата за смену</small></span><span data-icon="right"></span></button>
+<button type="button" class="choice" data-choose="hire"><span class="tile tint-mint" data-icon="people"></span><span><b>Найти людей на смену</b><small>Разместите смену и соберите команду</small></span><span data-icon="right"></span></button>
+<p class="micro">Режим можно поменять в профиле.</p></div>
+<div class="ob-inner" id="ob-step2" hidden><span class="tile tint-violet" data-icon="pin"></span><h1 tabindex="-1">Откуда вы обычно едете?</h1><p>Покажем, сколько ехать до каждой смены.</p>
+<button type="button" class="button primary" id="ob-locate">Определить автоматически</button><button type="button" class="button secondary" id="ob-map">Указать на карте</button><button type="button" class="ob-skip" id="ob-skip">Позже</button></div>
+</div>
 <div id="toast" class="toast" role="status"></div>
 <script>
 'use strict';
@@ -644,17 +675,21 @@ const payout=s=>Math.round(s.rate*(end(s)-start(s))/36000)/100;
 const dateLabel=s=>s.day===day()?'Сегодня':s.day===day(1)?'Завтра':dateFmt.format(start(s));
 const times=s=>`${s.starts}–${s.ends}`;
 const fixtures=[
- ['Бариста на утро','food','Центральный',1,'08:00','14:00',650,2,'Готовить напитки и поддерживать порядок на баре. Нужен опыт работы с кофемашиной.'],
- ['Помощник на выставку','events','Василеостровский',1,'11:00','17:00',600,3,'Встречать гостей на регистрации и помогать с навигацией.',{people:['worker2','owner']}],
- ['Комплектовщик на склад','logistics','Невский',1,'12:00','18:00',550,4,'Собирать заказы по списку. Инструктаж перед сменой.'],
- ['Помощник в магазине','retail','Приморский',2,'10:00','16:00',520,2,'Разложить товары и подготовить витрины. Оплата после смены.'],
- ['Грузчик на переезд','logistics','Петроградский',2,'13:00','17:00',750,2,'Перенести коробки и помочь с погрузкой.',{urgent:true}],
- ['Администратор фотостудии','other','Московский',3,'10:00','17:00',600,1,'Встречать клиентов и готовить зал между съёмками.'],
+ ['Бариста на утро','food','Центральный',1,'08:00','14:00',650,2,'Готовить напитки и поддерживать порядок на баре. Нужен опыт работы с кофемашиной.',{address:'Невский пр., 60',lat:59.9334,lon:30.3445}],
+ ['Помощник на выставку','events','Василеостровский',1,'11:00','17:00',600,3,'Встречать гостей на регистрации и помогать с навигацией.',{people:['worker2','owner'],address:'Большой пр. В.О., 103',lat:59.9295,lon:30.2420}],
+ ['Комплектовщик на склад','logistics','Невский',1,'12:00','18:00',550,4,'Собирать заказы по списку. Инструктаж перед сменой.',{address:'пр. Обуховской Обороны, 120',lat:59.8770,lon:30.4520}],
+ ['Помощник в магазине','retail','Приморский',2,'10:00','16:00',520,2,'Разложить товары и подготовить витрины. Оплата после смены.',{address:'Комендантский пр., 17',lat:60.0080,lon:30.2580}],
+ ['Грузчик на переезд','logistics','Петроградский',2,'13:00','17:00',750,2,'Перенести коробки и помочь с погрузкой.',{urgent:true,address:'Большой пр. П.С., 50',lat:59.9620,lon:30.3030}],
+ ['Администратор фотостудии','other','Московский',3,'10:00','17:00',600,1,'Встречать клиентов и готовить зал между съёмками.',{address:'Московский пр., 150',lat:59.8700,lon:30.3200}],
  // уже прошедшие смены, чтобы в демо была история
  ['Промоутер у метро','events','Приморский',-2,'12:00','18:00',500,3,'Раздавать листовки у выхода из метро.',{people:['worker1','worker2','owner']}],
  ['Сборщик заказов','logistics','Выборгский',-6,'09:00','15:00',560,4,'Собирать заказы на складе маркетплейса.',{people:['worker1','worker2','owner']}],
  ['Официант на банкет','food','Центральный',-12,'17:00','23:00',700,5,'Обслуживать гостей на банкете.',{people:['worker1','owner']}]
 ];
+const SPB=[59.9386,30.3141];
+function km(a,b){const t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lon-a.lon),h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h));}
+const kmText=d=>`${d<10?d.toFixed(1).replace('.',','):Math.round(d)}\u00a0км`;
+const tripMin=d=>Math.max(10,Math.round((8+d*3.1)/5)*5);
 const plural=(n,f)=>{const a=Math.abs(n)%100,b=a%10;return f[a>10&&a<20?2:b===1?0:b>=2&&b<=4?1:2];};
 function el(tag,txt='',cls=''){const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e;}
 function icon(name){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),u=document.createElementNS(ns,'use');s.setAttribute('class','icon');s.setAttribute('aria-hidden','true');u.setAttribute('href',`#i-${name}`);s.append(u);return s;}
@@ -666,6 +701,8 @@ let state=read(), view='feed', mine='booked', category='', step=1, timer=0, tg=n
 let filters={district:'',when:'',sort:'date'};
 let sheetRefresh=null;
 const persona=()=>Object.hasOwn(people,state.persona)?state.persona:'worker1';
+const homePt=()=>Number.isFinite(state.home?.lat)?state.home:null;
+const dist=s=>homePt()&&Number.isFinite(s.lat)?km(homePt(),s):null;
 const role=()=>state.mode==='hire'?'hire':'work', home=()=>role()==='hire'?'posts':'feed';
 function store(next){try{localStorage.setItem(key,JSON.stringify(next));state=next;return true;}catch{state=next;return false;}}
 function toast(text,persisted=true){clearTimeout(timer);$('toast').textContent=persisted?text:`${text} Браузер не сохранил изменения после закрытия.`;timer=setTimeout(()=>{$('toast').textContent='';},3300);}
@@ -678,7 +715,7 @@ function toggleSave(id){const s=get(id);if(!s)return;const was=saved(id), who=pe
  const ok=store({...state,demo:cache,saved:{...state.saved,[who]:was?list.filter(x=>x!==id):[id,...list]}});refresh();tap();toast(was?'Убрано из закладок':'В закладках',ok);}
 function empty(glyph,title,copy,action){const box=el('div','','empty'), badge=el('span','','tile tint-violet');badge.append(icon(glyph));box.append(badge,el('h3',title),el('p',copy,'micro'));if(action)box.append(action);return box;}
 function card(s,mode){const own=s.author===persona(), j=el('article','','job'), main=el('button','','job-main'), content=el('span'), pay=el('span','','job-pay');main.type='button';main.addEventListener('click',()=>showJob(s.id,mode==='market'&&own?'posts':mode));
- content.append(el('span',s.title,'job-name'),el('span',`${dateLabel(s)} · ${times(s)} · ${s.district}`, 'job-meta'));
+ const d=dist(s);content.append(el('span',s.title,'job-name'),el('span',`${dateLabel(s)} · ${times(s)} · ${s.district}${d!=null&&!['posts','history'].includes(mode)?` · ${kmText(d)}`:''}`, 'job-meta'));
  pay.append(el('strong',rub(payout(s))),el('small',`${rub(s.rate)}/ч`));content.append(pay);
  const st=status(s), left=s.capacity-s.people.length, tags=[];
  if(mode==='posts'){tags.push([`${st||'Опубликовано'} · записались ${s.people.length} из ${s.capacity}`,st?'':'good']);if(s.urgent&&!st)tags.push(['Срочно','hot']);}
@@ -693,7 +730,7 @@ function resetFilters(){filters={district:'',when:'',sort:'date'};category='';$(
 function renderFeed(){const chips=[...$('chips').children];chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===category)));const q=$('search').value.trim().toLocaleLowerCase('ru');
  const f=filters,$list=$('feed-list');$('filter-dot').hidden=!(f.district||f.when||f.sort!=='date');
  const who=persona(), hire=role()==='hire';const found=shifts().filter(s=>!status(s)&&(hire||(!s.people.includes(who)&&s.author!==who))&&(!category||s.category===category)&&(!f.district||s.district===f.district)&&(!q||`${s.title} ${s.district} ${cats[s.category]?.[0]??''}`.toLocaleLowerCase('ru').includes(q))&&(!f.when||(f.when==='week'?s.day<=day(6):s.day===day(f.when==='today'?0:1))));
- found.sort((a,b)=>(f.sort==='payout'?payout(b)-payout(a):f.sort==='rate'?b.rate-a.rate:(!!b.urgent-!!a.urgent))||start(a)-start(b));$('count').textContent=`Найдено: ${found.length}`;
+ found.sort((a,b)=>(f.sort==='payout'?payout(b)-payout(a):f.sort==='rate'?b.rate-a.rate:f.sort==='near'?(dist(a)??1e9)-(dist(b)??1e9):(!!b.urgent-!!a.urgent))||start(a)-start(b));$('count').textContent=`Найдено: ${found.length}`;
  $list.replaceChildren(...(found.length?found.map(s=>card(s,hire?'market':'feed')):[empty('search','Ничего не нашлось','Попробуйте изменить запрос или фильтры.',btn('Сбросить фильтры','secondary',resetFilters))]));}
 function renderMine(){if(!['booked','history','saved'].includes(mine))mine='booked';for(const b of $('mine-tabs').children)b.setAttribute('aria-pressed',String(b.dataset.mine===mine));const who=persona(), now=Date.now(), list=shifts();
  const result=mine==='saved'?(state.saved[who]??[]).map(get).filter(Boolean):mine==='history'?list.filter(s=>s.people.includes(who)&&!s.withdrawn&&end(s)<=now).sort((a,b)=>start(b)-start(a)):list.filter(s=>s.people.includes(who)&&end(s)>now).sort((a,b)=>start(a)-start(b));
@@ -716,10 +753,10 @@ for(const b of $('mine-tabs').children)b.onclick=()=>{mine=b.dataset.mine;render
 for(const b of $('mode-switch').children)b.onclick=()=>setMode(b.dataset.mode);
 for(const [id,label] of [['','Все'],...Object.entries(cats).map(([k,c])=>[k,c[0]])]){const b=el('button',label,'chip');b.type='button';b.dataset.category=id;b.onclick=()=>{category=id;renderFeed();};$('chips').append(b);}
 $('search').addEventListener('input',renderFeed);
-function showSheet(title,body,actions=[],rerender=null){$('sheet-title').textContent=title;$('sheet-share').hidden=true;$('sheet-body').replaceChildren(...body);$('sheet-actions').replaceChildren(...actions);$('sheet-actions').hidden=!actions.length;sheetRefresh=rerender;if(!sheet.open){sheet.showModal();sheet.focus({preventScroll:true});}syncBack();}
-$('sheet-close').onclick=()=>sheet.close();sheet.addEventListener('close',()=>{if(!sheet.open){sheetRefresh=null;syncBack();}});
+function showSheet(title,body,actions=[],rerender=null){dropMaps();$('sheet-title').textContent=title;$('sheet-share').hidden=true;$('sheet-body').replaceChildren(...body);$('sheet-actions').replaceChildren(...actions);$('sheet-actions').hidden=!actions.length;sheetRefresh=rerender;if(!sheet.open){sheet.showModal();sheet.focus({preventScroll:true});}syncBack();}
+$('sheet-close').onclick=()=>sheet.close();sheet.addEventListener('close',()=>{if(!sheet.open){sheetRefresh=null;dropMaps();syncBack();}});
 function showFilters(focusDistrict=false){const f=$('filters-template').content.firstElementChild.cloneNode(true);for(const d of districts)f.elements.district.add(new Option(d,d));for(const k of Object.keys(filters))f.elements[k].value=filters[k];
- const apply=()=>{filters=Object.fromEntries(new FormData(f));sheet.close();if(view!=='feed')go('feed');else renderFeed();};f.onsubmit=e=>{e.preventDefault();apply();};
+ const apply=()=>{filters=Object.fromEntries(new FormData(f));sheet.close();if(filters.sort==='near'&&!homePt())toast('Укажите в профиле, откуда едете, чтобы сортировать по расстоянию');if(view!=='feed')go('feed');else renderFeed();};f.onsubmit=e=>{e.preventDefault();apply();};
  showSheet('Фильтры',[f],[btn('Сбросить','secondary',()=>{f.reset();f.elements.district.focus();}),btn('Показать смены','primary',apply)]);if(focusDistrict)f.elements.district.focus();}
 $('filter-open').onclick=()=>showFilters();$('location').onclick=()=>showFilters(true);
 function row(glyph,value){const p=el('p','','meta-line');p.append(icon(glyph),document.createTextNode(value));return p;}
@@ -730,6 +767,24 @@ function changeBooking(id,join){const s=get(id), who=persona();if(!s)return;
  const ok=store(s.demo?{...state,demo:{...state.demo,[id]:item}}:{...state,posts:state.posts.map(p=>p.id===id?item:p)});
  sheet.close();tap('medium');if(join){mine='booked';go('mine');}else renderMine();toast(join?'Вы записаны на смену':'Запись отменена',ok);
 }
+let leafletP=null, maps=[];
+function loadLeaflet(){if(window.L)return Promise.resolve(window.L);leafletP??=new Promise((ok,fail)=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(css);const js=document.createElement('script');js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';js.onload=()=>ok(window.L);js.onerror=()=>{leafletP=null;js.remove();fail();};document.head.append(js);});return leafletP;}
+function dropMaps(){for(const m of maps)try{m.remove();}catch{}maps=[];}
+const accent=()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#6753ff';
+function dot(ll,color){return window.L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:color,fillOpacity:1});}
+function makeMap(box,mini=false){return loadLeaflet().then(L=>{if(!box.isConnected)return null;const m=L.map(box,{zoomControl:!mini,scrollWheelZoom:!mini}).setView(SPB,11);m.attributionControl.setPrefix(false);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);maps.push(m);setTimeout(()=>m.invalidateSize(),80);return m;}).catch(()=>{box.className='map map-fail';box.replaceChildren(el('p','Карта не загрузилась. Проверьте интернет.','micro'));return null;});}
+function openExternal(url){try{if(tg?.openLink){tg.openLink(url);return;}}catch{}window.open(url,'_blank','noopener');}
+const routeUrl=s=>{const h=homePt();return h?`https://yandex.ru/maps/?rtext=${h.lat},${h.lon}~${s.lat},${s.lon}&rtt=mt`:`https://yandex.ru/maps/?pt=${s.lon},${s.lat}&z=16&l=map`;};
+function locate(cb){const fail=()=>toast('Не удалось определить местоположение. Укажите точку на карте.');
+ const browser=()=>{if(!navigator.geolocation)return fail();navigator.geolocation.getCurrentPosition(p=>cb({lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6)}),fail,{timeout:10000,maximumAge:600000});};
+ const lm=tg?.LocationManager;if(lm?.init){try{lm.init(()=>{if(lm.isLocationAvailable)lm.getLocation(d=>d?cb({lat:+d.latitude.toFixed(6),lon:+d.longitude.toFixed(6)}):fail());else browser();});return;}catch{}}browser();}
+function pickPoint(title,initial,onDone){let point=initial&&Number.isFinite(initial.lat)?{lat:initial.lat,lon:initial.lon}:null, map=null, marker=null;
+ const box=el('div','','map'), note=el('p','','micro'), done=btn('Готово','primary',()=>{if(!point)return;sheet.close();onDone(point);});
+ const set=(p,fly=false)=>{point=p;done.disabled=false;note.textContent='Точка стоит. Нажмите в другое место, чтобы передвинуть.';if(map){const ll=[p.lat,p.lon];if(marker)marker.setLatLng(ll);else marker=dot(ll,accent()).addTo(map);if(fly)map.setView(ll,15);}};
+ note.textContent='Нажмите на карту, чтобы поставить точку.';done.disabled=!point;
+ showSheet(title,[note,box],[btn('Где я','secondary',()=>locate(p=>set(p,true))),done]);
+ makeMap(box).then(m=>{if(!m)return;map=m;if(point){set(point);m.setView([point.lat,point.lon],15);}m.on('click',e=>set({lat:+e.latlng.lat.toFixed(6),lon:+e.latlng.lng.toFixed(6)}));});}
+function initMini(box,s){makeMap(box,true).then(m=>{if(!m)return;const pts=[[s.lat,s.lon]];dot(pts[0],accent()).addTo(m);const h=homePt();if(h){pts.push([h.lat,h.lon]);dot(pts[1],'#8fc72a').addTo(m);}if(pts.length>1)m.fitBounds(pts,{padding:[30,30],maxZoom:15});else m.setView(pts[0],15);});}
 function openChat(contact,who='заказчиком'){tap();if(!contact){toast(`В демо контакта нет. В рабочей версии тут откроется чат с ${who} в Telegram`);return;}const url=`https://t.me/${contact}`;try{if(tg?.openTelegramLink){tg.openTelegramLink(url);return;}}catch{}window.open(url,'_blank','noopener');}
 function shareLink(s){return APP_LINK?`${APP_LINK}?startapp=${encodeURIComponent(s.id)}`:`${location.href.split('#')[0]}#shift=${encodeURIComponent(s.id)}`;}
 async function share(s){const url=shareLink(s), text=`${s.title} · ${dateLabel(s)}, ${times(s)} · ${rub(payout(s))} за смену`;tap();
@@ -738,8 +793,10 @@ async function share(s){const url=shareLink(s), text=`${s.title} · ${dateLabel(
  try{await navigator.share({title:s.title,text,url});}catch{toast('Не получилось поделиться');}}
 function showJob(id,mode){const s=get(id);if(!s){sheet.close();return;}const who=persona(), minePost=s.author===who, booked=s.people.includes(who), closed=status(s), done=booked&&!s.withdrawn&&end(s)<=Date.now();
  const pay=el('div','','detail-pay');pay.append(el('strong',rub(payout(s))),el('span',`за смену · ${rub(s.rate)}/ч`));
- const remaining=s.capacity-s.people.length, body=[pay,row('calendar',`${dateLabel(s)}, ${times(s)} · по СПб`),row('pin',`${s.district} район`),row('people',done?'Вы отработали эту смену':closed||`Осталось мест: ${remaining} из ${s.capacity}`)];
+ const remaining=s.capacity-s.people.length, body=[pay,row('calendar',`${dateLabel(s)}, ${times(s)} · по СПб`),row('pin',s.address?`${s.address} · ${s.district} район`:`${s.district} район`),row('people',done?'Вы отработали эту смену':closed||`Осталось мест: ${remaining} из ${s.capacity}`)];
  if(s.urgent&&!closed)body.push(row('bolt','Срочный набор'));
+ const hasPt=Number.isFinite(s.lat), mapBox=el('div','','map mini');
+ if(hasPt){const d=dist(s), line=el('div','','route-row');line.append(el('span',d!=null?`≈ ${kmText(d)} по прямой · ~${tripMin(d)} мин в пути`:'Укажите в профиле, откуда едете, и тут будет расстояние','micro'),btn('Маршрут','secondary small',()=>openExternal(routeUrl(s))));body.push(mapBox,line);}
  if(s.details)body.push(el('p',s.details,'detail-copy'));const actions=[];
  if(minePost){
    body.push(el('h3','Размещение'),el('p',`Демо оплачено: ${rub(s.price)}. Срок до ${stamp.format(s.expires)} по СПб.${s.urgent?' Срочно, первой в ленте.':''}`, 'micro'));
@@ -760,30 +817,33 @@ function showJob(id,mode){const s=get(id);if(!s){sheet.close();return;}const who
  }
  showSheet(s.title,body,actions,()=>showJob(id,mode));
  const sh=$('sheet-share');sh.hidden=!!closed&&!minePost;sh.onclick=()=>share(s);
+ if(hasPt)initMini(mapBox,s);
 }
 function openFromLink(){let id='';try{id=decodeURIComponent(tg?.initDataUnsafe?.start_param||location.hash.match(/^#shift=(.+)$/)?.[1]||'');}catch{}if(!id||openFromLink.done===id)return;openFromLink.done=id;
  try{if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);}catch{}
  const s=get(id);if(!s){toast('Смена не найдена или уже удалена');return;}showJob(id,s.author===persona()?'posts':role()==='hire'?'market':'feed');}
 window.addEventListener('hashchange',openFromLink);
-const fields=['title','district','category','day','starts','ends','rate','capacity','details','contact'];
+const fields=['title','district','category','day','starts','ends','rate','capacity','details','address','lat','lon','contact'];
 for(const d of districts)form.elements.district.add(new Option(d,d));
 for(const [id,[title]] of Object.entries(cats))form.elements.category.add(new Option(title,id));
 for(const p of plans){const label=el('label','','plan'), radio=el('input'), info=el('span');radio.type='radio';radio.name='plan';radio.value=p.id;radio.defaultChecked=p.id==='day';info.append(el('b',p.title),el('small',p.note));label.append(radio,info,el('strong',rub(p.price)));$('plans').append(label);}
 function resetMin(){form.elements.day.min=day();}
 const chosen=()=>plans.find(p=>p.id===form.elements.plan.value)??plans[0];
 function draft(){return {...Object.fromEntries([...fields,'plan'].map(k=>[k,form.elements[k].value])),boost:form.elements.boost.checked};}
-function shiftData(){const {plan,boost,...s}=draft();return {...s,title:s.title.trim(),details:s.details.trim(),contact:s.contact.trim().replace(/^@/,''),rate:Number(s.rate),capacity:Number(s.capacity)};}
+function shiftData(){const {plan,boost,...s}=draft();return {...s,title:s.title.trim(),details:s.details.trim(),contact:s.contact.trim().replace(/^@/,''),address:s.address.trim(),lat:s.lat?Number(s.lat):undefined,lon:s.lon?Number(s.lon):undefined,rate:Number(s.rate),capacity:Number(s.capacity)};}
 const total=()=>chosen().price+(form.elements.boost.checked?BOOST:0);
+function syncPin(){const on=!!form.elements.lat.value;$('pin-note').textContent=on?'Точка на карте выбрана':'Точка на карте не выбрана';$('pin-set').textContent=on?'Изменить':'Указать на карте';}
+$('pin-set').onclick=()=>pickPoint('Где будет смена',{lat:Number(form.elements.lat.value||NaN),lon:Number(form.elements.lon.value||NaN)},p=>{form.elements.lat.value=p.lat;form.elements.lon.value=p.lon;syncPin();form.dispatchEvent(new Event('input'));});
 function refreshEstimate(){const s=shiftData(), e=$('estimate');e.hidden=!(s.rate>0&&s.rate<=100000&&end(s)>start(s));e.textContent=e.hidden?'':`Исполнитель получит ${rub(payout(s))} за смену`;}
 function setError(note=''){$('form-error').hidden=!note;$('form-error').textContent=note;}
-function renderOrder(){const s=shiftData(), p=chosen();$('create-summary').replaceChildren(el('strong',s.title),el('p',`${dateLabel(s)} · ${times(s)} · ${s.district}`),el('p',`Исполнителю: ${rub(payout(s))} за смену`));const before=start(s)<Date.now()+p.days*DAY;
+function renderOrder(){const s=shiftData(), p=chosen();$('create-summary').replaceChildren(el('strong',s.title),el('p',`${dateLabel(s)} · ${times(s)} · ${s.address?s.address+', ':''}${s.district}`),el('p',`Исполнителю: ${rub(payout(s))} за смену`));const before=start(s)<Date.now()+p.days*DAY;
  $('plan-note').textContent=before?'Смена начинается раньше окончания тарифа. С её начала объявление скроется из ленты.':'Срок размещения отсчитывается с оплаты. Набор закрывается, когда места заняты.';
  $('create-next').textContent=`К демооплате · ${rub(total())}`;
 }
 function setStep(next,focus=false){step=next;setError();$('step-one').hidden=step!==1;$('step-two').hidden=step!==2;$('create-back').hidden=step===1;
  $('step-label').textContent=step===1?'Шаг 1 из 2 · О смене':'Шаг 2 из 2 · Тариф';[...$('progress').children].forEach((s,i)=>s.classList.toggle('on',i<step));
  $('create-next').textContent='Выбрать тариф';if(step===2)renderOrder();syncBack();if(focus){window.scrollTo(0,0);$('create').querySelector('h1').focus({preventScroll:true});}}
-function initForm(){form.reset();resetMin();form.elements.day.value=day(1);const savedDraft=state.draft??{};for(const k of fields)if(typeof savedDraft[k]==='string')form.elements[k].value=savedDraft[k];if(plans.some(p=>p.id===savedDraft.plan))form.elements.plan.value=savedDraft.plan;form.elements.boost.checked=savedDraft.boost===true;if(!form.elements.contact.value&&tg?.initDataUnsafe?.user?.username)form.elements.contact.value='@'+tg.initDataUnsafe.user.username;refreshEstimate();setStep(1);}
+function initForm(){form.reset();resetMin();form.elements.day.value=day(1);const savedDraft=state.draft??{};for(const k of fields)if(typeof savedDraft[k]==='string')form.elements[k].value=savedDraft[k];if(plans.some(p=>p.id===savedDraft.plan))form.elements.plan.value=savedDraft.plan;form.elements.boost.checked=savedDraft.boost===true;syncPin();if(!form.elements.contact.value&&tg?.initDataUnsafe?.user?.username)form.elements.contact.value='@'+tg.initDataUnsafe.user.username;refreshEstimate();setStep(1);}
 form.addEventListener('input',()=>{store({...state,draft:draft()});setError();refreshEstimate();if(step===2)renderOrder();});
 $('create-back').onclick=()=>setStep(1,true);
 function validate(){resetMin();for(const field of fields)if(!form.elements[field].checkValidity()){if(step!==1)setStep(1);form.elements[field].reportValidity();return null;}
@@ -795,19 +855,27 @@ form.addEventListener('submit',e=>{e.preventDefault();const s=validate();if(!s)r
  const post={...data,id,author:persona(),people:[],price,urgent:boost,paidAt:now,expires:now+p.days*DAY};const ok=store({...state,posts:[post,...state.posts],draft:{}});initForm();go('posts');tap('medium');toast('Объявление опубликовано',ok);})]);});
 const systemTheme=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){const selected=state.theme??'system', dark=selected==='dark'||(selected==='system'&&(tg?tg.colorScheme==='dark':systemTheme.matches));document.documentElement.dataset.theme=dark?'dark':'light';const color=dark?'#151420':'#f6f4ff';document.querySelector('meta[name="theme-color"]').content=color;try{tg?.setHeaderColor(color);tg?.setBackgroundColor(color);tg?.setBottomBarColor?.(color);}catch{}}
-function applyProfile(){ $('persona').value=persona();$('theme').value=state.theme??'system';$('profile-name').textContent=tg?.initDataUnsafe?.user?.first_name||'Локальный профиль';}
+function applyProfile(){ $('home-note').textContent=homePt()?'Точка выбрана, в ленте видно расстояние':'Не указано';$('home-set').textContent=homePt()?'Изменить':'Указать';$('persona').value=persona();$('theme').value=state.theme??'system';$('profile-name').textContent=tg?.initDataUnsafe?.user?.first_name||'Локальный профиль';}
 $('persona').onchange=e=>{const ok=store({...state,persona:e.target.value});mine='booked';refresh();toast('Профиль переключён',ok);};
 $('theme').onchange=e=>{const ok=store({...state,theme:e.target.value});applyTheme();if(!ok)toast('Тема обновлена',false);};
 systemTheme.addEventListener('change',applyTheme);
-function back(){if(sheet.open)sheet.close();else if(view==='create'&&step===2)setStep(1,true);else if(view!==home())go(home());}
-function syncBack(){try{if(sheet.open||view!==home())tg?.BackButton?.show();else tg?.BackButton?.hide();}catch{}}
+$('home-set').onclick=()=>pickPoint('Откуда вы едете',homePt(),p=>{const ok=store({...state,home:p});applyProfile();refresh();toast('Точка сохранена',ok);});
+function showOnboarding(){$('onboarding').hidden=false;$('ob-step1').hidden=false;$('ob-step2').hidden=true;$('ob-step1').querySelector('h1').focus({preventScroll:true});syncBack();}
+function finishOnboarding(){const ok=store({...state,onboarded:true});$('onboarding').hidden=true;mine='booked';applyMode();go(home(),false);if(!ok)toast('Готово',false);}
+for(const b of document.querySelectorAll('[data-choose]'))b.onclick=()=>{tap();store({...state,mode:b.dataset.choose});if(b.dataset.choose==='hire'||homePt())return finishOnboarding();$('ob-step1').hidden=true;$('ob-step2').hidden=false;$('ob-step2').querySelector('h1').focus({preventScroll:true});syncBack();};
+$('ob-skip').onclick=finishOnboarding;
+$('ob-locate').onclick=()=>locate(p=>{store({...state,home:p});applyProfile();finishOnboarding();toast('Местоположение сохранено');});
+$('ob-map').onclick=()=>pickPoint('Откуда вы едете',null,p=>{store({...state,home:p});applyProfile();finishOnboarding();toast('Точка сохранена');});
+$('ob-again').onclick=showOnboarding;
+function back(){if(sheet.open)sheet.close();else if(!$('onboarding').hidden){if(!$('ob-step2').hidden){$('ob-step2').hidden=true;$('ob-step1').hidden=false;syncBack();}}else if(view==='create'&&step===2)setStep(1,true);else if(view!==home())go(home());}
+function syncBack(){try{const ob=!$('onboarding').hidden;if(sheet.open||(ob?!$('ob-step2').hidden:view!==home()))tg?.BackButton?.show();else tg?.BackButton?.hide();}catch{}}
 function applyInsets(){for(const edge of ['top','bottom']){const px=(tg?.safeAreaInset?.[edge]??0)+(tg?.contentSafeAreaInset?.[edge]??0);document.documentElement.style.setProperty(`--tg-safe-${edge}`,`${px}px`);}}
 function connect(){const app=window.Telegram?.WebApp;if(!app?.initData)return;tg=app;try{tg.ready();tg.expand();tg.BackButton?.onClick(back);tg.onEvent('themeChanged',applyTheme);tg.onEvent('safeAreaChanged',applyInsets);tg.onEvent('contentSafeAreaChanged',applyInsets);}catch{}applyTheme();applyProfile();applyInsets();syncBack();const u=tg.initDataUnsafe?.user?.username;if(u&&!form.elements.contact.value)form.elements.contact.value='@'+u;openFromLink();}
 if(location.protocol==='https:'){const sdk=document.createElement('script');sdk.src='https://telegram.org/js/telegram-web-app.js';sdk.async=true;sdk.onload=connect;document.head.append(sdk);}
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null){state=read();applyProfile();applyTheme();applyMode();if(document.querySelector(`.tabbar [data-tab=${view}]`)?.hidden)go(home(),false);else refresh();}});
 window.addEventListener('focus',()=>{if(!sheet.open)refresh();});
 setInterval(()=>{if(!sheet.open&&!document.activeElement?.closest('.list'))refresh();},30000);
-initForm();applyProfile();applyTheme();applyMode();go(home(),false);openFromLink();
+initForm();applyProfile();applyTheme();applyMode();go(home(),false);if(!state.onboarded&&!location.hash.startsWith('#shift='))showOnboarding();openFromLink();
 </script>
 </body>
 </html>
