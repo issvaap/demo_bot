@@ -337,6 +337,54 @@ button.ticket{cursor:pointer}
 .tabbar button span{width:auto;height:24px;background:none!important;color:inherit!important}
 .tabbar button[aria-current=page]{background:var(--accent);color:var(--on-accent)}
 .toast{bottom:calc(92px + var(--safe-bottom))}
+/* документы в профиле и согласие с офертой */
+#profile .section-row{margin-top:24px}
+.group{display:grid;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+.group-row{display:grid;grid-template-columns:20px minmax(0,1fr) 20px;align-items:center;gap:12px;min-height:52px;padding:0 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:15px;text-align:left}
+.group-row:first-child{border-top:0}
+.group-row .icon{width:20px;height:20px;color:var(--muted)}
+.consents{display:grid;margin-top:16px}
+.consent{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;gap:12px;padding:12px 4px;border-radius:12px;color:var(--ink);font-size:15px;line-height:22px;cursor:pointer}
+.consent+.consent{border-top:1px solid var(--line);border-radius:0}
+.consent small{display:block;margin-top:6px;color:var(--muted);font-size:13px;line-height:18px}
+.consent input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--line-2);border-radius:8px;background:var(--card);cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.consent input:checked{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-8' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+:root[data-theme=dark] .consent input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-8' fill='none' stroke='%230b1f12' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.consent input:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.consent[aria-invalid=true] input{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+.consent .link{color:var(--ink);font-weight:600;text-decoration-color:var(--line-2);text-decoration-thickness:2px;text-underline-offset:4px}
+.link{display:inline;padding:0;border:0;background:none;color:var(--accent-ink);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.button.is-blocked{opacity:.5}
+.ob-terms{text-align:center}
+.doc-list{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--ink);font-size:14px;line-height:20px}
+@media(hover:hover){.group-row:hover{background:var(--raised)}}
+/* Смена+: подписка на уведомления */
+.plus-badge{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent-ink);font-size:12px;line-height:18px;font-weight:600;vertical-align:1px}
+.plus-card{display:grid;gap:12px;padding:20px;border-radius:20px;color:#f0fdf4;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='12'%3E%3Cpath d='M0 6 Q12 1 24 6 T48 6 T72 6 T96 6' fill='none' stroke='%23ffffff' stroke-opacity='.06'/%3E%3C/svg%3E") 0 0/96px 12px,#14532d}
+:root[data-theme=dark] .plus-card{background-color:#123f26}
+.plus-card h3{margin:0;font-family:"Nunito","Onest",sans-serif;font-size:26px;line-height:30px;font-weight:900}
+.plus-card ul{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:14px;line-height:20px}
+.plus-card li{display:grid;grid-template-columns:18px 1fr;gap:8px}
+.plus-card li .icon{width:18px;height:18px;margin-top:1px;color:#86efac}
+.plus-price{color:rgba(240,253,244,.72);font-size:13px;line-height:18px}
+.plus-price b{color:#f0fdf4;font-weight:600}
+.plus-card .button{background:#f0fdf4;color:#14532d;font-weight:600}
+.plus-on{display:flex;align-items:center;gap:8px;color:#86efac;font-size:14px;font-weight:600}
+.filter-row{display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:center;gap:8px;padding:12px 4px 12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.filter-row b{display:block;font-size:15px;line-height:20px;font-weight:500}
+.filter-row small{display:block;margin-top:2px;color:var(--ink-2);font-size:13px;line-height:18px}
+.filter-row .icon-btn{width:40px;height:40px;border:0;background:none;color:var(--muted)}
+.chip-set{display:flex;flex-wrap:wrap;gap:8px}
+.chip-set .chip{height:36px}
+.match-note{padding:12px 16px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);font-size:14px;line-height:20px;font-weight:500}
+.tg-preview{display:grid;gap:4px;padding:12px;border-radius:16px;background:var(--raised)}
+.tg-bubble{max-width:92%;padding:8px 12px;border-radius:14px 14px 14px 4px;background:var(--card);font-size:14px;line-height:20px;box-shadow:var(--shadow-sm)}
+.tg-bubble b{display:block;color:var(--accent-ink);font-size:13px}
+.tg-bubble time{display:block;margin-top:2px;text-align:right;color:var(--muted);font-size:11px}
+.tg-btn{max-width:92%;padding:8px;border-radius:10px;background:var(--card);color:var(--accent-ink);font-size:14px;font-weight:500;text-align:center}
+.filter-form input{display:block;width:100%;height:48px;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--field);color:var(--ink);font-size:16px;outline:none}
+.filter-form input:focus{border-color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-soft)}
+.sheet-body .section-label{margin-top:8px;color:var(--ink-2);font-size:13px;font-weight:600}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}button:active{transform:none}}
 </style>
 </head>
@@ -351,6 +399,7 @@ button.ticket{cursor:pointer}
 <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
 <symbol id="i-case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18m-9-1v3"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7Z"/><path d="M3 10h18"/></symbol>
 <symbol id="i-box" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18m-12 4h6M8 5l1 5m7-5-1 5"/></symbol>
 <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Zm13 1h2a2 2 0 1 1 0 4h-2M3 21h16M9 3v2m4-2v2"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 2l2.5 6.5L20 11l-6.5 2.5L11 20l-2.5-6.5L2 11l6.5-2.5L11 2Zm8 13v6m-3-3h6"/></symbol>
@@ -363,6 +412,8 @@ button.ticket{cursor:pointer}
 <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5Z"/></symbol>
 <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-8 0 1 12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-12"/></symbol>
 <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2"/></symbol>
 </svg>
 <div class="app">
@@ -370,7 +421,7 @@ button.ticket{cursor:pointer}
 <main>
 <section id="feed" aria-label="Лента смен">
 <div class="page-head" data-modes="hire" hidden><h1 tabindex="-1">Рынок смен</h1><p>Объявления других заказчиков. Сравните ставки перед размещением.</p></div>
-<div class="hero" data-modes="work"><p id="greet" class="greet"></p><h1 tabindex="-1" class="display">Найди смену</h1><p id="hero-stats" class="hero-sub"></p><span id="next-shift" hidden></span></div>
+<div class="hero" data-modes="work"><p class="greet"><span id="greet"></span> <span id="plus-badge" class="plus-badge" hidden>Смена+</span></p><h1 tabindex="-1" class="display">Найди смену</h1><p id="hero-stats" class="hero-sub"></p><span id="next-shift" hidden></span></div>
 <div class="search-row"><label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Должность или район" aria-label="Поиск смен"></label><button class="icon-btn filter-btn" id="filter-open" type="button" aria-label="Фильтры"><span data-icon="tune"></span><span id="filter-dot" class="filter-dot" hidden></span></button></div>
 <div class="section-row"><h2 class="display">Направления</h2></div><div id="chips" class="cats" aria-label="Направления"></div>
 <div class="section-row"><h2 class="display">Открытые смены</h2><span id="count" class="micro" aria-live="polite"></span></div>
@@ -389,9 +440,10 @@ button.ticket{cursor:pointer}
 <label>Когда выплата<input name="payday" maxlength="60" placeholder="Например, сразу после смены" autocomplete="off" required></label>
 <p id="estimate" class="estimate" hidden></p><label>Что нужно делать<textarea name="details" rows="3" maxlength="600" placeholder="Задачи, требования, что взять с собой"></textarea></label>
 <label>Telegram для связи<input name="contact" placeholder="@username" maxlength="33" pattern="@?[A-Za-z0-9_]{5,32}" autocomplete="off" spellcheck="false"></label><p class="micro form-hint">Увидят только записавшиеся исполнители</p></div>
-<div id="step-two" hidden><div id="create-summary" class="order-summary"></div><fieldset><legend>Срок размещения</legend><div id="plans" class="plans"></div></fieldset><fieldset><legend>Продвижение</legend><label class="plan"><input type="checkbox" name="boost"><span><b>Срочно</b><small>Плашка «Срочно» и показ первой в ленте</small></span><strong>+150 ₽</strong></label></fieldset><p class="micro tariff-note" id="plan-note"></p></div>
+<div id="step-two" hidden><div id="create-summary" class="order-summary"></div><fieldset><legend>Срок размещения</legend><div id="plans" class="plans"></div></fieldset><fieldset><legend>Продвижение</legend><label class="plan"><input type="checkbox" name="boost"><span><b>Срочно</b><small>Плашка «Срочно» и показ первой в ленте</small></span><strong>+50 ₽</strong></label></fieldset><p class="micro tariff-note" id="plan-note"></p><div class="consents"><label class="consent" id="agree-wrap"><input type="checkbox" name="agree"><span>Я принимаю условия <button type="button" class="link" data-doc="offer">Оферты</button> и <button type="button" class="link" data-doc="rules">Правил сервиса</button> и ознакомлен(а) с <button type="button" class="link" data-doc="privacy">Политикой конфиденциальности</button></span></label><label class="consent" id="pd-wrap"><input type="checkbox" name="pd"><span>Я даю <button type="button" class="link" data-doc="pd">согласие</button> на обработку моих персональных данных<small>Имя, Telegram и данные об объявлениях. Исполнители, которые запишутся на смену, увидят ваш контакт, иначе с вами не связаться. Отозвать согласие можно в любой момент</small></span></label></div></div>
 <p id="form-error" class="error" role="alert" hidden></p><div class="form-actions"><button id="create-back" type="button" class="button secondary" hidden>Назад</button><button id="create-next" type="button" class="button primary">Выбрать тариф</button></div></form></section>
-<section id="profile" hidden><div class="page-head"><h1 tabindex="-1">Профиль</h1></div><div class="profile-card"><span class="tile tint-violet" data-icon="user"></span><div><h2 id="profile-name">Локальный профиль</h2><p class="micro" id="profile-note">Демо · данные в этом браузере</p></div></div><div id="mode-switch" class="segments" aria-label="Режим"><button type="button" data-mode="work">Ищу работу</button><button type="button" data-mode="hire">Нанимаю</button></div><div class="settings"><label>Тестовый пользователь<select id="persona"><option value="worker1">Пользователь 1</option><option value="worker2">Пользователь 2</option><option value="owner">Пользователь 3</option></select></label><label>Оформление<select id="theme"><option value="system">Системное</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label><div class="home-row"><div><b>Откуда еду</b><p class="micro" id="home-note">Не указано</p></div><button type="button" class="button secondary small" id="home-set">Указать</button></div></div><button type="button" class="choice support-btn" id="support"><span class="tile tint-mint" data-icon="chat"></span><span><b>Поддержка</b><small>Вопросы, проблемы со сменой, идеи</small></span><span data-icon="right"></span></button><button type="button" class="ob-again" id="ob-again">Показать приветствие заново</button><button type="button" class="ob-again" id="reset-demo" style="color:var(--bad)">Сбросить все данные демо</button><p class="profile-hint micro">В демо можно переключать пользователя и режим, чтобы посмотреть смену с обеих сторон. Реальных списаний нет.</p></section>
+
+<section id="profile" hidden><div class="page-head"><h1 tabindex="-1">Профиль</h1></div><div class="profile-card"><span class="tile tint-violet" data-icon="user"></span><div><h2 id="profile-name">Локальный профиль</h2><p class="micro" id="profile-note">Демо · данные в этом браузере</p></div></div><div id="mode-switch" class="segments" aria-label="Режим"><button type="button" data-mode="work">Ищу работу</button><button type="button" data-mode="hire">Нанимаю</button></div><div class="settings"><label>Тестовый пользователь<select id="persona"><option value="worker1">Пользователь 1</option><option value="worker2">Пользователь 2</option><option value="owner">Пользователь 3</option></select></label><label>Оформление<select id="theme"><option value="system">Системное</option><option value="light">Светлое</option><option value="dark">Тёмное</option></select></label><div class="home-row"><div><b>Откуда еду</b><p class="micro" id="home-note">Не указано</p></div><button type="button" class="button secondary small" id="home-set">Указать</button></div></div><button type="button" class="choice support-btn" id="alerts" data-modes="work"><span class="tile cat-tile" style="--tile-bg:#ffd54a" data-icon="bell"></span><span><b>Уведомления о сменах</b><small id="alerts-note"></small></span><span data-icon="right"></span></button><button type="button" class="choice support-btn" id="support"><span class="tile tint-mint" data-icon="chat"></span><span><b>Поддержка</b><small>Вопросы, проблемы со сменой, идеи</small></span><span data-icon="right"></span></button><div class="section-row"><h2 class="display">О сервисе</h2></div><div class="group"><button type="button" class="group-row" id="doc-offer"><span data-icon="case"></span><span>Оферта</span><span data-icon="right"></span></button><button type="button" class="group-row" id="doc-rules"><span data-icon="check"></span><span>Правила сервиса</span><span data-icon="right"></span></button><button type="button" class="group-row" id="doc-privacy"><span data-icon="user"></span><span>Политика конфиденциальности</span><span data-icon="right"></span></button><button type="button" class="group-row" id="doc-mini"><span data-icon="share"></span><span>Поделиться приложением</span><span data-icon="right"></span></button></div><button type="button" class="ob-again" id="ob-again">Показать приветствие заново</button><button type="button" class="ob-again" id="reset-demo" style="color:var(--bad)">Сбросить все данные демо</button><p class="profile-hint micro">В демо можно переключать пользователя и режим, чтобы посмотреть смену с обеих сторон. Реальных списаний нет.</p></section>
 </main>
 <nav class="tabbar" aria-label="Главное меню"><button type="button" data-tab="posts" data-modes="hire" hidden><span data-icon="case"></span>Объявления</button><button type="button" data-tab="feed"><span data-icon="search"></span>Смены</button><button type="button" data-tab="mine" data-modes="work"><span data-icon="calendar"></span>Мои</button><button type="button" data-tab="create" data-modes="hire" hidden><span data-icon="plus"></span>Разместить</button><button type="button" data-tab="profile"><span data-icon="user"></span>Профиль</button></nav>
 </div>
@@ -401,7 +453,7 @@ button.ticket{cursor:pointer}
 <div class="ob-inner" id="ob-step1"><div class="brand"><span class="brand-icon" data-icon="bolt"></span><span>смена<span class="dot">.</span></span></div><h1 tabindex="-1">Подработка на день в Петербурге</h1><p>Что вы хотите сделать?</p>
 <button type="button" class="choice" data-choose="work"><span class="tile tint-violet" data-icon="search"></span><span><b>Найти подработку</b><small>Смены на день, оплата за смену</small></span><span data-icon="right"></span></button>
 <button type="button" class="choice" data-choose="hire"><span class="tile tint-mint" data-icon="people"></span><span><b>Найти людей на смену</b><small>Разместите смену и соберите команду</small></span><span data-icon="right"></span></button>
-<p class="micro">Режим можно поменять в профиле</p></div>
+<p class="micro">Режим можно поменять в профиле</p><p class="micro ob-terms">Продолжая, вы соглашаетесь с <button type="button" class="link" data-doc="rules">правилами сервиса</button></p></div>
 <div class="ob-inner" id="ob-step2" hidden><span class="tile tint-violet" data-icon="pin"></span><h1 tabindex="-1">Откуда вы обычно едете?</h1><p>Покажем, сколько ехать до каждой смены</p>
 <button type="button" class="button primary" id="ob-locate">Определить автоматически</button><button type="button" class="button secondary" id="ob-map">Указать на карте</button><button type="button" class="ob-skip" id="ob-skip">Позже</button></div>
 </div>
@@ -413,7 +465,7 @@ function showCrash(msg){const t=document.getElementById('toast');if(t){t.textCon
 window.addEventListener('error',e=>showCrash(e.message||'неизвестная'));
 window.addEventListener('unhandledrejection',e=>showCrash(e.reason?.message||String(e.reason)));
 const $=id=>document.getElementById(id), form=$('create-form'), sheet=$('sheet');
-const DAY=86400000, key='smena-mini-v1', BOOST=150;
+const DAY=86400000, key='smena-mini-v1', BOOST=50;
 // Ссылка на мини-апп из BotFather, например 'https://t.me/smena_bot/app'. Пока пусто, «Поделиться» даёт ссылку на этот файл.
 const APP_LINK='';
 // Юзернейм аккаунта или бота поддержки без @, например 'smena_support'. Пока пусто, кнопка показывает подсказку.
@@ -421,7 +473,7 @@ const SUPPORT_USERNAME='';
 const districts='Адмиралтейский Василеостровский Выборгский Калининский Кировский Колпинский Красногвардейский Красносельский Кронштадтский Курортный Московский Невский Петроградский Петродворцовый Приморский Пушкинский Фрунзенский Центральный'.split(' ');
 const cats={events:['События','spark','violet'],food:['Кафе','cup','peach'],logistics:['Склад и доставка','box','mint'],retail:['Магазины','bag','blue'],other:['Другое','case','pink']};
 const people={worker1:'Пользователь 1',worker2:'Пользователь 2',owner:'Пользователь 3'};
-const plans=[{id:'day',days:1,title:'1 день',price:200,note:'Для срочного набора'},{id:'three',days:3,title:'3 дня',price:490,note:'На 110 ₽ дешевле посуточного'},{id:'week',days:7,title:'7 дней',price:990,note:'На 410 ₽ дешевле посуточного'}];
+const plans=[{id:'day',days:1,title:'1 день',price:75,note:'Пост на 1 день'},{id:'three',days:3,title:'3 дня',price:250,note:'225 ₽ + 25 ₽ наценка'},{id:'week',days:7,title:'7 дней',price:590,note:'525 ₽ + 65 ₽ наценка'}];
 const dateFmt=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',timeZone:'Europe/Moscow'});
 const stamp=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'});
 const money=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
@@ -684,7 +736,7 @@ function renderOrder(){const s=shiftData(), p=chosen();$('create-summary').repla
 }
 function setStep(next,focus=false){step=next;setError();$('step-one').hidden=step!==1;$('step-two').hidden=step!==2;$('create-back').hidden=step===1;
  $('step-label').textContent=step===1?'Шаг 1 из 2 · О смене':'Шаг 2 из 2 · Тариф';[...$('progress').children].forEach((s,i)=>s.classList.toggle('on',i<step));
- $('create-next').textContent='Выбрать тариф';if(step===2)renderOrder();syncBack();if(focus){window.scrollTo(0,0);$('create').querySelector('h1').focus({preventScroll:true});}}
+ $('create-next').textContent='Выбрать тариф';if(step===2)renderOrder();syncAgree();syncBack();if(focus){window.scrollTo(0,0);$('create').querySelector('h1').focus({preventScroll:true});}}
 function initForm(){form.reset();resetMin();form.elements.day.value=day(1);const savedDraft=state.draft??{};for(const k of fields)if(typeof savedDraft[k]==='string')form.elements[k].value=savedDraft[k];if(plans.some(p=>p.id===savedDraft.plan))form.elements.plan.value=savedDraft.plan;form.elements.boost.checked=savedDraft.boost===true;pinSource='';pinAddr=form.elements.lat.value?form.elements.address.value.trim():'';closeSug();syncPin();if(!form.elements.contact.value&&tg?.initDataUnsafe?.user?.username)form.elements.contact.value='@'+tg.initDataUnsafe.user.username;refreshEstimate();setStep(1);}
 form.addEventListener('input',e=>{e.target.removeAttribute?.('aria-invalid');store({...state,draft:draft()});setError();refreshEstimate();if(step===2)renderOrder();});
 $('create-back').onclick=()=>setStep(1,true);
@@ -704,12 +756,15 @@ const runSubmit=()=>{try{submitStep();}catch(err){showCrash(err.message);console
 form.addEventListener('submit',e=>{e.preventDefault();runSubmit();});
 $('create-next').addEventListener('click',runSubmit);
 form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){e.preventDefault();runSubmit();}});
-function submitStep(){const s=validate();if(!s)return;if(step===1){tap();setStep(2,true);return;}const p=chosen(), boost=form.elements.boost.checked, price=total(), t=el('div','','detail-pay');t.append(el('strong',rub(price)),el('span',`за размещение · ${p.title}${boost?' + срочно':''}`));
- showSheet('Подтвердить демооплату',[el('p',s.title,'detail-copy'),t,el('p','Деньги не списываются. После подтверждения объявление появится в локальной ленте.', 'micro')],[btn('Назад','secondary',()=>sheet.close()),btn('Оплатить в демо','primary',()=>{if(!sheet.open)return;sheet.close();const data=validate();if(!data)return;const now=Date.now(), id=globalThis.crypto?.randomUUID?.()??`shift-${now}-${Math.random().toString(36).slice(2)}`;
- const post={...data,id,author:persona(),people:[],price,urgent:boost,paidAt:now,expires:now+p.days*DAY};const ok=store({...state,posts:[post,...state.posts],draft:{}});initForm();go('posts');tap('medium');toast('Объявление опубликовано',ok);})]);}
+function needAgree(){const miss=[['agree','agree-wrap','Примите условия оферты и правил'],['pd','pd-wrap','Дайте согласие на обработку персональных данных']].filter(([n])=>!form.elements[n].checked);if(!miss.length)return false;for(const [,w] of miss)$(w).setAttribute('aria-invalid','true');const msg=`${miss.map(m=>m[2]).join(' и ').replace(' и Дайте',' и дайте')}, без этого объявление не опубликуется`;setError(msg);toast(msg);$(miss[0][1]).scrollIntoView({block:'center'});return true;}
+function syncAgree(){const a=form.elements.agree.checked, d=form.elements.pd.checked;$('create-next').classList.toggle('is-blocked',step===2&&!(a&&d));if(a)$('agree-wrap').removeAttribute('aria-invalid');if(d)$('pd-wrap').removeAttribute('aria-invalid');}
+for(const n of ['agree','pd'])form.elements[n].addEventListener('change',()=>{syncAgree();if(form.elements.agree.checked&&form.elements.pd.checked)setError();});
+function submitStep(){const s=validate();if(!s)return;if(step===1){tap();setStep(2,true);return;}if(needAgree())return;const p=chosen(), boost=form.elements.boost.checked, price=total(), t=el('div','','detail-pay');t.append(el('strong',rub(price)),el('span',`за размещение · ${p.title}${boost?' + срочно':''}`));
+ showSheet('Подтвердить демооплату',[el('p',s.title,'detail-copy'),t,el('p','Деньги не списываются. После подтверждения объявление появится в локальной ленте.', 'micro')],[btn('Назад','secondary',()=>sheet.close()),btn('Оплатить в демо','primary',()=>{if(!sheet.open)return;sheet.close();const data=validate();if(!data||needAgree())return;const now=Date.now(), id=globalThis.crypto?.randomUUID?.()??`shift-${now}-${Math.random().toString(36).slice(2)}`;
+ const post={...data,id,author:persona(),people:[],price,urgent:boost,paidAt:now,expires:now+p.days*DAY,acceptedTermsAt:now,pdConsentAt:now};const ok=store({...state,posts:[post,...state.posts],draft:{}});initForm();go('posts');tap('medium');{const n=notifyCount(post);toast(n?`Опубликовано · уведомление ушло ${n} ${plural(n,['подписчику','подписчикам','подписчикам'])} Смена+`:'Объявление опубликовано',ok);}})]);}
 const systemTheme=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){const selected=state.theme??'system', dark=selected==='dark'||(selected==='system'&&(tg?tg.colorScheme==='dark':systemTheme.matches));document.documentElement.dataset.theme=dark?'dark':'light';const color=dark?'#141415':'#fafafa';document.querySelector('meta[name="theme-color"]').content=color;try{tg?.setHeaderColor(color);tg?.setBackgroundColor(color);tg?.setBottomBarColor?.(color);}catch{}}
-function applyProfile(){ $('home-note').textContent=homePt()?'Точка выбрана, в ленте видно расстояние':'Не указано';$('home-set').textContent=homePt()?'Изменить':'Указать';$('persona').value=persona();$('theme').value=state.theme??'system';$('profile-name').textContent=tg?.initDataUnsafe?.user?.first_name||'Локальный профиль';}
+function applyProfile(){ syncAlerts();$('home-note').textContent=homePt()?'Точка выбрана, в ленте видно расстояние':'Не указано';$('home-set').textContent=homePt()?'Изменить':'Указать';$('persona').value=persona();$('theme').value=state.theme??'system';$('profile-name').textContent=tg?.initDataUnsafe?.user?.first_name||'Локальный профиль';}
 $('persona').onchange=e=>{const ok=store({...state,persona:e.target.value});mine='booked';refresh();toast('Профиль переключён',ok);};
 $('theme').onchange=e=>{const ok=store({...state,theme:e.target.value});applyTheme();if(!ok)toast('Тема обновлена',false);};
 systemTheme.addEventListener('change',applyTheme);
@@ -728,9 +783,88 @@ const FAQ=[
  ['Смена не состоялась или заказчик не заплатил','Напишите в поддержку: название смены, дату и что случилось. Разберёмся с заказчиком.'],
  ['Как снять своё объявление?','В режиме «Нанимаю» откройте его во вкладке «Объявления» и нажмите «Снять объявление».'],
  ['Нашёл подозрительное объявление','Напишите нам название смены и что не так. Проверим и снимем, если это обман.']];
+function miniAppUrl(){return APP_LINK||location.href.split('#')[0];}
+function showMiniAppDoc(){const url=miniAppUrl();showSheet('Поделиться приложением',[el('p','Отправьте ссылку другу или в рабочий чат. В демо используется текущий файл.','micro'),el('div',url,'home-row')],[btn('Открыть','secondary',()=>openExternal(url)),btn('Скопировать','primary',async()=>{try{await navigator.clipboard.writeText(url);toast('Ссылка на мини-апп скопирована');sheet.close();}catch{toast('Не удалось скопировать ссылку');}})]);}
+const DOCS={
+ offer:['Оферта','Условия размещения объявлений о сменах',[
+  'Сервис «смена» — площадка для объявлений о разовых сменах. Мы не работодатель и не сторона договора между заказчиком и исполнителем',
+  'Размещение платное, по выбранному тарифу. Срок показа отсчитывается с момента оплаты',
+  '«Срочно» поднимает объявление в начало ленты до конца срока размещения',
+  'Заказчик отвечает за достоверность объявления: адрес, время, задачи, ставку и срок выплаты, и за оплату работы исполнителю',
+  'Если объявление снято модерацией за нарушение правил, оплата за размещение не возвращается',
+  'Условия возврата при технических сбоях — уточнить перед запуском']],
+ privacy:['Политика конфиденциальности','Какие данные мы собираем и зачем',[
+  'Собираем: имя и Telegram-аккаунт, контакт для связи, объявления и записи на смены, точку «откуда еду», если вы её указали',
+  'Используем, чтобы показывать смены, связывать заказчика и исполнителя, присылать напоминания и разбирать жалобы',
+  'Контакт заказчика видят только записавшиеся исполнители. Третьим лицам данные не продаём',
+  'По запросу уполномоченных органов передаём данные в случаях, предусмотренных законом',
+  'Удалить аккаунт и данные можно через поддержку']],
+ pd:['Согласие на обработку персональных данных','Отдельное согласие по 152-ФЗ',[
+  'Оператор: ИП ____, ИНН ____, адрес ____',
+  'Данные: имя, Telegram-аккаунт, контакт для связи, данные об объявлениях и записях, геоточка «откуда еду»',
+  'Цели: размещение объявлений и запись на смены, связь заказчика и исполнителя, уведомления, разбор жалоб',
+  'Действия: сбор, запись, хранение, использование, передача участнику смены (контакт), удаление',
+  'Срок: до отзыва согласия. Отозвать можно в любой момент через поддержку']],
+ rules:['Правила сервиса','Что можно и нельзя размещать',[
+  'Запрещены объявления, связанные с наркотиками и «закладками», доставкой «посылок» без адреса, финансовыми схемами и дропами, интим-услугами, оружием и любой незаконной деятельностью',
+  'В объявлении должны быть реальный адрес, время, задачи, ставка и срок выплаты',
+  'Нельзя требовать с исполнителя деньги за работу, обучение или форму',
+  'Модерация вправе скрыть объявление и заблокировать аккаунт. При подозрении на преступление данные передаются по запросу правоохранительных органов',
+  'Исполнитель: если на месте предлагают что-то незаконное, не соглашайтесь и сразу напишите в поддержку']]};
+function showDoc(id){const [title,sub,points]=DOCS[id], list=el('ul','','doc-list');for(const t of points)list.append(el('li',t));
+ showSheet(title,[el('p',sub,'micro'),list,el('p','Черновик для демо. Перед запуском текст нужно проверить с юристом.','micro')]);}
+$('doc-mini').onclick=showMiniAppDoc;
+$('doc-offer').onclick=()=>showDoc('offer');
+$('doc-rules').onclick=()=>showDoc('rules');
+$('doc-privacy').onclick=()=>showDoc('privacy');
+for(const l of document.querySelectorAll('[data-doc]'))l.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showDoc(l.dataset.doc);});
 function showSupport(){const faq=el('div','','faq');for(const [q,a] of FAQ){const d=el('details');d.append(el('summary',q),el('p',a));faq.append(d);}
  showSheet('Поддержка',[el('p','Частые вопросы','micro'),faq,el('p','Не нашли ответ? Напишите нам в Telegram, обычно отвечаем в течение дня.','micro')],[btn('Написать в поддержку','primary',()=>openChat(SUPPORT_USERNAME,'поддержкой'))]);}
 $('support').onclick=showSupport;
+/* ===== Смена+: подписка на уведомления (демо, без оплаты) ===== */
+const SUB_PRICE=150, TRIAL_DAYS=30, FREE_FILTERS=1, PLUS_FILTERS=5;
+const TIMES={any:['Любое время',0,24],morning:['Утро, до 12:00',0,12],day:['День, 12–17',12,17],evening:['Вечер, после 17',17,24]};
+const DAYS={any:'Любые дни',weekdays:'Будни',weekends:'Выходные'};
+const subOf=(who=persona())=>state.subs?.[who]??{plan:'free',filters:[]};
+const isPlus=(who=persona())=>{const s=subOf(who);return s.plan==='trial'?s.trialUntil>Date.now():s.plan==='plus';};
+function saveSub(next,who=persona()){return store({...state,subs:{...(state.subs??{}),[who]:next}});}
+function matchFilter(s,f){if(f.cats?.length&&!f.cats.includes(s.category))return false;if(f.district&&s.district!==f.district)return false;
+ if(f.radius){const d=dist(s);if(d==null||d>f.radius)return false;}
+ const [,a,b]=TIMES[f.time??'any'];const h=hm(s.starts);if(h<a||h>=b)return false;
+ const wd=new Date(start(s)+10800000).getUTCDay();if(f.days==='weekdays'&&(wd===0||wd===6))return false;if(f.days==='weekends'&&wd>0&&wd<6)return false;
+ if(f.minPay&&payout(s)<f.minPay)return false;return true;}
+function filterText(f){return [f.cats?.length?f.cats.map(c=>cats[c][0]).join(', '):'Все направления',f.radius?`до ${f.radius} км от дома`:f.district?`${f.district} район`:'весь город',f.time&&f.time!=='any'?TIMES[f.time][0].toLocaleLowerCase('ru'):'',f.days&&f.days!=='any'?DAYS[f.days].toLocaleLowerCase('ru'):'',f.minPay?`от ${rub(f.minPay)}`:''].filter(Boolean).join(' · ');}
+const openFor=who=>shifts().filter(s=>!status(s)&&!s.people.includes(who)&&s.author!==who);
+function syncAlerts(){const s=subOf(), plus=isPlus();$('plus-badge').hidden=!plus;
+ $('alerts-note').textContent=plus?`Смена+ · ${s.plan==='trial'?`бесплатно до ${dateFmt.format(s.trialUntil)}`:'активна'} · фильтров: ${s.filters.length}`:s.filters.length?`Сводка раз в день · фильтр: ${filterText(s.filters[0])}`:'Настройте, какие смены присылать';}
+function showAlerts(){const sub=subOf(), plus=isPlus(), body=[], open=openFor(persona());
+ const card=el('div','','plus-card'), list=el('ul');
+ for(const t of ['Мгновенный пуш от бота, как только вышла подходящая смена','Записаться можно прямо из уведомления','До 5 фильтров: направление, район или расстояние, время, минимальная сумма']){const li=el('li');li.append(icon('check'),el('span',t));list.append(li);}
+ card.append(el('h3','Смена+'),list);
+ if(plus)card.append(el('p',sub.plan==='trial'?`Подключена · бесплатно до ${dateFmt.format(sub.trialUntil)}`:'Подключена','plus-on'));
+ else{const price=el('p','','plus-price');price.append(el('b','Бесплатно для первых пользователей'),document.createTextNode(` · ${TRIAL_DAYS} дней, потом ${rub(SUB_PRICE)} в месяц. Перед окончанием предупредим, сама не продлится`));
+  card.append(price,btn('Подключить бесплатно','',()=>{const ok=saveSub({...sub,plan:'trial',trialUntil:Date.now()+TRIAL_DAYS*DAY});tap('medium');syncAlerts();renderHero();showAlerts();toast(`Смена+ подключена на ${TRIAL_DAYS} дней`,ok);}));}
+ body.push(card,el('p',plus?`Фильтры · до ${PLUS_FILTERS}`:`Фильтр · без подписки ${FREE_FILTERS}, сводка раз в день в 20:00`,'section-label'));
+ if(sub.filters.length)for(const f of sub.filters){const row=el('div','','filter-row'), info=el('div'), n=open.filter(s=>matchFilter(s,f)).length, del=el('button','','icon-btn');
+  del.type='button';del.setAttribute('aria-label','Удалить фильтр');del.append(icon('trash'));del.onclick=()=>{const ok=saveSub({...subOf(),filters:subOf().filters.filter(x=>x.id!==f.id)});syncAlerts();showAlerts();toast('Фильтр удалён',ok);};
+  info.append(el('b',filterText(f)),el('small',`Сейчас подходит: ${n} ${plural(n,['смена','смены','смен'])}`));row.append(info,del);body.push(row);}
+ else body.push(el('p','Пока нет фильтров. Добавьте, какие смены вам интересны','micro'));
+ const limit=plus?PLUS_FILTERS:FREE_FILTERS, full=sub.filters.length>=limit;
+ const sample=(sub.filters.length?open.find(s=>sub.filters.some(f=>matchFilter(s,f))):null)??open.sort((a,b)=>start(a)-start(b))[0];
+ if(sample){const pv=el('div','','tg-preview'), bub=el('div','','tg-bubble'), d=dist(sample);bub.append(el('b','смена · бот'),document.createTextNode(`Новая смена под ваш фильтр: ${sample.title} · ${dateLabel(sample).toLocaleLowerCase('ru')} ${times(sample)} · ${sample.district}${d!=null?`, ${kmText(d)}`:''} · ${rub(payout(sample))}`),el('time',plus?'сразу после публикации':'в 20:00, в сводке'));
+  pv.append(bub,el('div','Открыть смену','tg-btn'));body.push(el('p','Так выглядит уведомление','section-label'),pv);}
+ showSheet('Уведомления о сменах',body,[btn(full?(plus?`Максимум ${PLUS_FILTERS} фильтров`:'Больше фильтров в Смена+'):'Добавить фильтр',full?'secondary':'primary',()=>{if(full){if(!plus)toast('Подключите Смена+, чтобы добавить до 5 фильтров');return;}editFilter();})],()=>showAlerts());}
+function editFilter(){const f={id:`f-${Date.now()}`,cats:[],district:'',radius:0,time:'any',days:'any',minPay:0}, form2=el('div','','filter-form'), note=el('p','','match-note');
+ const upd=()=>{const n=openFor(persona()).filter(s=>matchFilter(s,f)).length;note.textContent=`Сейчас под этот фильтр подходит ${n} ${plural(n,['смена','смены','смен'])}`;};
+ const set=el('div','','chip-set');for(const [id,[name]] of Object.entries(cats)){const c=el('button',name,'chip');c.type='button';c.setAttribute('aria-pressed','false');c.onclick=()=>{f.cats=f.cats.includes(id)?f.cats.filter(x=>x!==id):[...f.cats,id];c.setAttribute('aria-pressed',String(f.cats.includes(id)));upd();};set.append(c);}
+ const sel=(label,opts,onch)=>{const l=el('label',label), s=el('select');for(const [v,t] of opts)s.add(new Option(t,v));s.onchange=()=>{onch(s.value);upd();};l.append(s);return l;};
+ const where=[['','Весь город'],...(homePt()?[['r3','До 3 км от дома'],['r5','До 5 км от дома'],['r10','До 10 км от дома']]:[]),...districts.map(d=>[d,`${d} район`])];
+ const pay=el('label','Минимум за смену, ₽'), pin=el('input');pin.type='number';pin.min='0';pin.step='500';pin.inputMode='numeric';pin.placeholder='Например, 3000';pin.oninput=()=>{f.minPay=Number(pin.value)||0;upd();};pay.append(pin);
+ form2.append(el('p','Направления','section-label'),set,sel('Где',where,v=>{f.radius=v.startsWith('r')?Number(v.slice(1)):0;f.district=v.startsWith('r')?'':v;}),sel('Время',Object.entries(TIMES).map(([k,v])=>[k,v[0]]),v=>{f.time=v;}),sel('Дни',Object.entries(DAYS),v=>{f.days=v;}),pay,note);upd();
+ showSheet('Новый фильтр',[form2,...(homePt()?[]:[el('p','Укажите в профиле, откуда едете, и появится фильтр по расстоянию','micro')])],[btn('Назад','secondary',showAlerts),btn('Сохранить','primary',()=>{const sub=subOf(), ok=saveSub({...sub,filters:[...sub.filters,f]});tap();syncAlerts();showAlerts();toast('Фильтр сохранён',ok);})]);}
+$('alerts').onclick=showAlerts;
+function notifyCount(post){return Object.keys(people).filter(w=>w!==post.author&&isPlus(w)&&subOf(w).filters.some(f=>matchFilter(post,f))).length;}
+
 $('reset-demo').onclick=()=>showSheet('Сбросить данные?',[el('p','Удалятся ваши объявления, записи, закладки, черновик и настройки в этом браузере.')],[btn('Отмена','secondary',()=>sheet.close()),btn('Сбросить','primary',()=>{try{localStorage.removeItem(key);}catch{}location.reload();})]);
 function back(){if(sheet.open)sheet.close();else if(!$('onboarding').hidden){if(!$('ob-step2').hidden){$('ob-step2').hidden=true;$('ob-step1').hidden=false;syncBack();}}else if(view==='create'&&step===2)setStep(1,true);else if(view!==home())go(home());}
 function syncBack(){try{const ob=!$('onboarding').hidden;if(sheet.open||(ob?!$('ob-step2').hidden:view!==home()))tg?.BackButton?.show();else tg?.BackButton?.hide();}catch{}}
