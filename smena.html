@@ -385,6 +385,13 @@ button.ticket{cursor:pointer}
 .filter-form input{display:block;width:100%;height:48px;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--field);color:var(--ink);font-size:16px;outline:none}
 .filter-form input:focus{border-color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-soft)}
 .sheet-body .section-label{margin-top:8px;color:var(--ink-2);font-size:13px;font-weight:600}
+/* быстрые фильтры: крупные цифры вместо картинок */
+.filter-summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 4px;color:var(--ink-2);font-size:13px;line-height:18px}
+.filter-summary .link{flex:none;font-weight:500}
+.cat.quick{width:116px;height:132px}
+.cat-big{position:absolute;top:10px;left:12px;right:10px;font-family:"Nunito","Onest",sans-serif;font-weight:900;font-size:34px;line-height:36px;letter-spacing:-.02em;opacity:.9;white-space:nowrap}
+.cat.quick[data-category=""] .cat-big{font-size:26px;opacity:.6}
+.cat.is-empty{opacity:.45}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}button:active{transform:none}}
 </style>
 </head>
@@ -414,6 +421,10 @@ button.ticket{cursor:pointer}
 <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-8 0 1 12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2l1-12"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M17 18a5 5 0 0 0-10 0M12 2v7m-7.8 1.2 1.4 1.4M2 18h2m16 0h2m-3.6-6.4 1.4-1.4M23 22H1M8 6l4-4 4 4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/></symbol>
 <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2"/></symbol>
 </svg>
 <div class="app">
@@ -422,8 +433,8 @@ button.ticket{cursor:pointer}
 <section id="feed" aria-label="Лента смен">
 <div class="page-head" data-modes="hire" hidden><h1 tabindex="-1">Рынок смен</h1><p>Объявления других заказчиков. Сравните ставки перед размещением.</p></div>
 <div class="hero" data-modes="work"><p class="greet"><span id="greet"></span> <span id="plus-badge" class="plus-badge" hidden>Смена+</span></p><h1 tabindex="-1" class="display">Найди смену</h1><p id="hero-stats" class="hero-sub"></p><span id="next-shift" hidden></span></div>
-<div class="search-row"><label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Должность или район" aria-label="Поиск смен"></label><button class="icon-btn filter-btn" id="filter-open" type="button" aria-label="Фильтры"><span data-icon="tune"></span><span id="filter-dot" class="filter-dot" hidden></span></button></div>
-<div class="section-row"><h2 class="display">Направления</h2></div><div id="chips" class="cats" aria-label="Направления"></div>
+<div class="search-row"><label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Должность или район" aria-label="Поиск смен"></label><button class="icon-btn filter-btn" id="sort-open" type="button" aria-label="Сортировка"><span data-icon="sort"></span><span id="sort-dot" class="filter-dot" hidden></span></button><button class="icon-btn filter-btn" id="filter-open" type="button" aria-label="Фильтры"><span data-icon="tune"></span><span id="filter-dot" class="filter-dot" hidden></span></button></div>
+<p id="filter-summary" class="filter-summary" hidden><span></span><button type="button" class="link" id="filter-reset">Сбросить</button></p>
 <div class="section-row"><h2 class="display">Открытые смены</h2><span id="count" class="micro" aria-live="polite"></span></div>
 <div id="feed-list" class="list"></div>
 </section>
@@ -433,7 +444,7 @@ button.ticket{cursor:pointer}
 <form id="create-form"><div id="step-one" class="form-card">
 <label>Кого ищете?<input name="title" placeholder="Например, бариста" minlength="2" maxlength="80" required></label>
 <label>Адрес<div class="addr-wrap"><input name="address" placeholder="Начните вводить: Комендантский 17" maxlength="120" autocomplete="off" spellcheck="false"><div id="addr-suggest" class="suggest" role="listbox" hidden></div></div></label><input type="hidden" name="lat"><input type="hidden" name="lon"><div class="pin-row"><span class="micro" id="pin-note"></span><button type="button" class="button secondary small" id="pin-set">На карте</button></div>
-<div class="pair"><label>Категория<select name="category" required></select></label><label>Район<select name="district" required><option value="">Выберите</option></select></label></div>
+<label>Район<select name="district" required><option value="">Выберите</option></select></label>
 <div class="pair date-pair"><label>Дата, по СПб<input name="day" type="date" required></label><label>Мест<input name="capacity" type="number" min="1" max="100" value="1" required></label></div>
 <div class="pair"><label>С<input name="starts" type="time" value="09:00" required></label><label>До<input name="ends" type="time" value="17:00" required></label></div>
 <label>Ставка исполнителя, ₽/ч<input name="rate" type="number" min="1" max="100000" inputmode="numeric" placeholder="600" required></label>
@@ -448,7 +459,7 @@ button.ticket{cursor:pointer}
 <nav class="tabbar" aria-label="Главное меню"><button type="button" data-tab="posts" data-modes="hire" hidden><span data-icon="case"></span>Объявления</button><button type="button" data-tab="feed"><span data-icon="search"></span>Смены</button><button type="button" data-tab="mine" data-modes="work"><span data-icon="calendar"></span>Мои</button><button type="button" data-tab="create" data-modes="hire" hidden><span data-icon="plus"></span>Разместить</button><button type="button" data-tab="profile"><span data-icon="user"></span>Профиль</button></nav>
 </div>
 <dialog id="sheet" aria-labelledby="sheet-title" tabindex="-1"><div class="sheet-top"><div class="handle" aria-hidden="true"></div><div class="sheet-heading"><h2 id="sheet-title"></h2><div class="sheet-tools"><button type="button" id="sheet-share" class="icon-btn" aria-label="Поделиться сменой" data-icon="share" hidden></button><button type="button" id="sheet-close" class="icon-btn" aria-label="Закрыть" data-icon="close"></button></div></div></div><div id="sheet-body" class="sheet-body"></div><div id="sheet-actions" class="sheet-actions" hidden></div></dialog>
-<template id="filters-template"><form class="filter-form"><label>Район<select name="district"><option value="">Все районы</option></select></label><label>Дата<select name="when"><option value="">Любая</option><option value="today">Сегодня</option><option value="tomorrow">Завтра</option><option value="week">Ближайшие 7 дней</option></select></label><label>Сортировка<select name="sort"><option value="date">Сначала ближайшие</option><option value="payout">По оплате за смену</option><option value="rate">По ставке в час</option><option value="near">Ближе ко мне</option></select></label></form></template>
+<template id="filters-template"><form class="filter-form"><label>Где<select name="where"><option value="">Весь город</option><option value="r3">До 3 км от дома</option><option value="r5">До 5 км от дома</option><option value="r10">До 10 км от дома</option></select></label><label>Когда<select name="when"><option value="">Любая дата</option><option value="today">Сегодня</option><option value="tomorrow">Завтра</option><option value="week">Ближайшие 7 дней</option><option value="weekend">Выходные</option></select></label><label>Время<select name="time"><option value="">Любое</option><option value="morning">Утро, начало до 12:00</option><option value="day">День, начало 12–17</option><option value="evening">Вечер, начало после 17</option></select></label><label>Минимум за смену, ₽<input name="minPay" type="number" min="0" step="500" inputmode="numeric" placeholder="Например, 3000"></label><p class="match-note" data-count></p></form></template>
 <div id="onboarding" class="onboarding" hidden>
 <div class="ob-inner" id="ob-step1"><div class="brand"><span class="brand-icon" data-icon="bolt"></span><span>смена<span class="dot">.</span></span></div><h1 tabindex="-1">Подработка на день в Петербурге</h1><p>Что вы хотите сделать?</p>
 <button type="button" class="choice" data-choose="work"><span class="tile tint-violet" data-icon="search"></span><span><b>Найти подработку</b><small>Смены на день, оплата за смену</small></span><span data-icon="right"></span></button>
@@ -514,10 +525,13 @@ function el(tag,txt='',cls=''){const e=document.createElement(tag);e.className=c
 function icon(name){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),u=document.createElementNS(ns,'use');s.setAttribute('class','icon');s.setAttribute('aria-hidden','true');u.setAttribute('href',`#i-${name}`);s.append(u);return s;}
 for(const node of document.querySelectorAll('[data-icon]'))node.append(icon(node.dataset.icon));
 function btn(label,style,fn){const b=el('button',label,`button ${style}`);b.type='button';b.addEventListener('click',fn);return b;}
-function tile(category){const [,glyph]=cats[category]??cats.other;const box=el('span','','tile cat-tile');box.style.setProperty('--tile-bg',CAT_COLOR[category]??CAT_COLOR.other);box.append(icon(glyph));return box;}
+const PART={morning:['Утро','sunrise','#ffd54a'],day:['День','sun','#ff8a65'],evening:['Вечер','moon','#b9a6ff']};
+const partOf=s=>{const h=hm(s.starts);return h<12?'morning':h<17?'day':'evening';};
+function tile(s){const [name,glyph,color]=PART[partOf(s)];const box=el('span','','tile cat-tile');box.style.setProperty('--tile-bg',color);box.title=name;box.append(icon(glyph));return box;}
 function read(){try{const v=JSON.parse(localStorage.getItem(key));if(v&&Array.isArray(v.posts)&&v.demo&&v.saved)return v;}catch{}return {posts:[],demo:{},saved:{},draft:{},persona:'worker1',theme:'system',mode:'work'};}
-let state=read(), view='feed', mine='booked', category='', step=1, timer=0, tg=null;
-let filters={district:'',when:'',sort:'date'};
+let state=read(), view='feed', mine='booked', step=1, timer=0, tg=null;
+const NOFILTER={where:'',when:'',time:'',minPay:'',sort:'date'};
+let filters={...NOFILTER};
 let sheetRefresh=null;
 const persona=()=>Object.hasOwn(people,state.persona)?state.persona:'worker1';
 const homePt=()=>Number.isFinite(state.home?.lat)?state.home:null;
@@ -543,13 +557,21 @@ function card(s,mode){const own=s.author===persona(), j=el('article','','job'), 
  else if(st)tags.push([st,'']);
  else{if(mode==='market'&&own)tags.push(['Ваше объявление','good']);if(s.urgent)tags.push(['Срочно','hot']);if(left===1||(left===2&&s.people.length>0))tags.push([`Осталось ${left} ${plural(left,['место','места','мест'])}`,'warn']);}
  if(tags.length){const box=el('span','','tags');for(const [t,c] of tags)box.append(el('span',t,`tag${c?' '+c:''}`));content.append(box);}
- main.append(tile(s.category),content);j.append(main);
+ main.append(tile(s),content);j.append(main);
  if(['posts','market','history'].includes(mode)){const arrow=el('span','','job-arrow');arrow.setAttribute('aria-hidden','true');arrow.append(icon('right'));j.append(arrow);}else{const b=el('button','','icon-btn bookmark');b.type='button';b.setAttribute('aria-label','Закладка');b.setAttribute('aria-pressed',String(saved(s.id)));b.append(icon('save'));b.addEventListener('click',e=>{toggleSave(s.id);if(e.detail===0)[...document.querySelectorAll(`#${view} .bookmark`)].find(x=>x.dataset.id===s.id)?.focus({preventScroll:true});});b.dataset.id=s.id;j.append(b);}return j;}
-function resetFilters(){filters={district:'',when:'',sort:'date'};category='';$('search').value='';renderFeed();}
-function renderFeed(){const chips=[...$('chips').children];chips.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===category)));const q=$('search').value.trim().toLocaleLowerCase('ru');
- const f=filters,$list=$('feed-list');$('filter-dot').hidden=!(f.district||f.when||f.sort!=='date');
- const who=persona(), hire=role()==='hire';const found=shifts().filter(s=>!status(s)&&(hire||(!s.people.includes(who)&&s.author!==who))&&(!category||s.category===category)&&(!f.district||s.district===f.district)&&(!q||`${s.title} ${s.district} ${cats[s.category]?.[0]??''}`.toLocaleLowerCase('ru').includes(q))&&(!f.when||(f.when==='week'?s.day<=day(6):s.day===day(f.when==='today'?0:1))));
- found.sort((a,b)=>(f.sort==='payout'?payout(b)-payout(a):f.sort==='rate'?b.rate-a.rate:f.sort==='near'?(dist(a)??1e9)-(dist(b)??1e9):(!!b.urgent-!!a.urgent))||start(a)-start(b));$('count').textContent=`${found.length} ${plural(found.length,['смена','смены','смен'])}`;renderHero();{const pool=shifts().filter(s=>!status(s)&&(hire||(!s.people.includes(who)&&s.author!==who)));for(const b of $('chips').children){const n=b.dataset.category?pool.filter(s=>s.category===b.dataset.category).length:pool.length;b.querySelector('.cat-count').textContent=`${n} ${plural(n,['смена','смены','смен'])}`;}}
+function resetFilters(){filters={...NOFILTER};$('search').value='';renderFeed();}
+function passFilters(s,f=filters){const w=f.where||'';if(w.startsWith('r')){const d=dist(s);if(d==null||d>Number(w.slice(1)))return false;}else if(w&&s.district!==w)return false;
+ if(f.when==='today'&&s.day!==day())return false;if(f.when==='tomorrow'&&s.day!==day(1))return false;if(f.when==='week'&&s.day>day(6))return false;
+ if(f.when==='weekend'&&![0,6].includes(new Date(start(s)+10800000).getUTCDay()))return false;
+ const h=hm(s.starts);if(f.time==='morning'&&h>=12)return false;if(f.time==='day'&&(h<12||h>=17))return false;if(f.time==='evening'&&h<17)return false;
+ if(Number(f.minPay)>0&&payout(s)<Number(f.minPay))return false;return true;}
+function filterSummary(f=filters){const parts=[];const w=f.where||'';if(w)parts.push(w.startsWith('r')?`до ${w.slice(1)} км`:`${w} район`);
+ parts.push({today:'сегодня',tomorrow:'завтра',week:'7 дней',weekend:'выходные'}[f.when]??'');parts.push({morning:'утро',day:'день',evening:'вечер'}[f.time]??'');if(Number(f.minPay)>0)parts.push(`от ${rub(Number(f.minPay))}`);
+return parts.filter(Boolean).join(' · ');}
+function renderFeed(){const q=$('search').value.trim().toLocaleLowerCase('ru');
+ const f=filters,$list=$('feed-list');{const sum=filterSummary(f);$('sort-dot').hidden=f.sort==='date';$('filter-dot').hidden=!sum;$('filter-summary').hidden=!sum;$('filter-summary').firstChild.textContent=sum?`Фильтры: ${sum}`:'';}
+ const who=persona(), hire=role()==='hire';const found=shifts().filter(s=>!status(s)&&(hire||(!s.people.includes(who)&&s.author!==who))&&passFilters(s)&&(!q||`${s.title} ${s.district} ${s.address??''} ${s.details??''}`.toLocaleLowerCase('ru').includes(q)));
+ found.sort((a,b)=>(f.sort==='payout'?payout(b)-payout(a):f.sort==='rate'?b.rate-a.rate:f.sort==='near'?(dist(a)??1e9)-(dist(b)??1e9):(!!b.urgent-!!a.urgent))||start(a)-start(b));$('count').textContent=`${found.length} ${plural(found.length,['смена','смены','смен'])}`;renderHero();
  $list.replaceChildren(...(found.length?found.map(s=>card(s,hire?'market':'feed')):[empty('search','Ничего не нашлось','Попробуйте изменить запрос или фильтры',btn('Сбросить фильтры','secondary',resetFilters))]));}
 function renderHero(){if(role()==='hire')return;{const h=Number(new Intl.DateTimeFormat('ru-RU',{hour:'numeric',hourCycle:'h23',timeZone:'Europe/Moscow'}).format(Date.now())), part=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер', name=tg?.initDataUnsafe?.user?.first_name;$('greet').textContent=name?`${part}, ${name}`:`${part} · Петербург`;}const who=persona(), open=shifts().filter(s=>!status(s)&&!s.people.includes(who)&&s.author!==who).sort((a,b)=>start(a)-start(b)), box=$('next-shift');
  if(!open.length){$('hero-stats').textContent='Открытых смен сейчас нет, загляните позже';const ph=el('span');ph.id='next-shift';ph.hidden=true;box.replaceWith(ph);return;}
@@ -612,14 +634,25 @@ const ART={
   <rect x="28" y="52" width="36" height="6" rx="3" fill="${this.cream}"/><rect x="28" y="64" width="24" height="5" rx="2.5" fill="${this.cream}" opacity=".6"/></g></svg>`}
 };
 const CAT_COLOR={food:'#ff8a65',logistics:'#ffd54a',retail:'#b9a6ff',events:'#5ad1f0',other:'#a8e6c9'};
-for(const [id,label] of [['','Все смены'],...Object.entries(cats).map(([k,c])=>[k,c[0]])]){const b=el('button','','cat');b.type='button';b.dataset.category=id;if(id)b.style.setProperty('--tile-bg',CAT_COLOR[id]);
- const pic=el('span','','cat-art');pic.innerHTML=ART[id||'all']();b.append(pic,el('span',label,'cat-name'),el('span','','cat-count'));b.onclick=()=>{category=category===id?'':id;renderFeed();if(id)$('feed-list').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};$('chips').append(b);}
+
 $('search').addEventListener('input',renderFeed);
 function showSheet(title,body,actions=[],rerender=null){dropMaps();$('sheet-title').textContent=title;$('sheet-share').hidden=true;$('sheet-body').replaceChildren(...body);$('sheet-actions').replaceChildren(...actions);$('sheet-actions').hidden=!actions.length;sheetRefresh=rerender;if(!sheet.open){sheet.showModal();sheet.focus({preventScroll:true});}syncBack();}
 $('sheet-close').onclick=()=>sheet.close();sheet.addEventListener('close',()=>{if(!sheet.open){sheetRefresh=null;dropMaps();syncBack();}});
-function showFilters(focusDistrict=false){const f=$('filters-template').content.firstElementChild.cloneNode(true);for(const d of districts)f.elements.district.add(new Option(d,d));for(const k of Object.keys(filters))f.elements[k].value=filters[k];
- const apply=()=>{filters=Object.fromEntries(new FormData(f));sheet.close();if(filters.sort==='near'&&!homePt())toast('Укажите в профиле, откуда едете, чтобы сортировать по расстоянию');if(view!=='feed')go('feed');else renderFeed();};f.onsubmit=e=>{e.preventDefault();apply();};
- showSheet('Фильтры',[f],[btn('Сбросить','secondary',()=>{f.reset();f.elements.district.focus();}),btn('Показать смены','primary',apply)]);if(focusDistrict)f.elements.district.focus();}
+function showFilters(focusWhere=false){const f=$('filters-template').content.firstElementChild.cloneNode(true), ws=f.elements.where;
+ if(!homePt())for(const o of [...ws.options])if(o.value.startsWith('r')){o.disabled=true;o.textContent+=' · укажите дом в профиле';}
+ for(const d of districts)ws.add(new Option(`${d} район`,d));for(const k of Object.keys(NOFILTER))if(f.elements[k])f.elements[k].value=filters[k]??'';
+ const read2=()=>({...NOFILTER,...Object.fromEntries(new FormData(f)),sort:filters.sort}), who=persona(), hire=role()==='hire';
+ const upd=()=>{const ff=read2(), n=shifts().filter(s=>!status(s)&&(hire||(!s.people.includes(who)&&s.author!==who))&&passFilters(s,ff)).length;f.querySelector('[data-count]').textContent=`Подходит ${n} ${plural(n,['смена','смены','смен'])}`;};
+ f.addEventListener('input',upd);f.addEventListener('change',upd);upd();
+ const apply=()=>{filters=read2();sheet.close();if(filters.sort==='near'&&!homePt())toast('Укажите в профиле, откуда едете, чтобы сортировать по расстоянию');if(view!=='feed')go('feed');else renderFeed();};f.onsubmit=e=>{e.preventDefault();apply();};
+ showSheet('Фильтры',[f],[btn('Сбросить','secondary',()=>{f.reset();upd();}),btn('Показать смены','primary',apply)]);if(focusWhere)ws.focus();}
+$('filter-reset').onclick=()=>{filters={...NOFILTER,sort:filters.sort};renderFeed();};
+const SORTS=[['date','Сначала ближайшие по времени'],['payout','Больше за смену'],['rate','Выше ставка в час'],['near','Ближе ко мне']];
+function showSort(){const list=el('div','','plans');for(const [v,t] of SORTS){const l=el('label','','plan'), rd=el('input');rd.type='radio';rd.name='sortpick';rd.value=v;rd.checked=filters.sort===v;
+ if(v==='near'&&!homePt()){rd.disabled=true;}l.append(rd,el('span',v==='near'&&!homePt()?`${t} · укажите дом в профиле`:t),el('span'));
+ rd.onchange=()=>{filters={...filters,sort:v};sheet.close();if(view!=='feed')go('feed');else renderFeed();};list.append(l);}
+ showSheet('Сортировка',[list]);}
+$('sort-open').onclick=showSort;
 $('filter-open').onclick=()=>showFilters();$('location').onclick=()=>showFilters(true);
 function row(glyph,value){const p=el('p','','meta-line');p.append(icon(glyph),document.createTextNode(value));return p;}
 function changeBooking(id,join){const s=get(id), who=persona();if(!s)return;
@@ -686,9 +719,8 @@ function openFromLink(){let id='';try{id=decodeURIComponent(tg?.initDataUnsafe?.
  try{if(location.hash)history.replaceState(null,'',location.href.split('#')[0]);}catch{}
  const s=get(id);if(!s){toast('Смена не найдена или уже удалена');return;}showJob(id,s.author===persona()?'posts':role()==='hire'?'market':'feed');}
 window.addEventListener('hashchange',openFromLink);
-const fields=['title','district','category','day','starts','ends','rate','payday','capacity','details','address','lat','lon','contact'];
+const fields=['title','district','day','starts','ends','rate','payday','capacity','details','address','lat','lon','contact'];
 for(const d of districts)form.elements.district.add(new Option(d,d));
-for(const [id,[title]] of Object.entries(cats))form.elements.category.add(new Option(title,id));
 for(const p of plans){const label=el('label','','plan'), radio=el('input'), info=el('span');radio.type='radio';radio.name='plan';radio.value=p.id;radio.defaultChecked=p.id==='day';info.append(el('b',p.title),el('small',p.note));label.append(radio,info,el('strong',rub(p.price)));$('plans').append(label);}
 function resetMin(){form.elements.day.min=day();}
 const chosen=()=>plans.find(p=>p.id===form.elements.plan.value)??plans[0];
@@ -828,18 +860,18 @@ const DAYS={any:'Любые дни',weekdays:'Будни',weekends:'Выходн
 const subOf=(who=persona())=>state.subs?.[who]??{plan:'free',filters:[]};
 const isPlus=(who=persona())=>{const s=subOf(who);return s.plan==='trial'?s.trialUntil>Date.now():s.plan==='plus';};
 function saveSub(next,who=persona()){return store({...state,subs:{...(state.subs??{}),[who]:next}});}
-function matchFilter(s,f){if(f.cats?.length&&!f.cats.includes(s.category))return false;if(f.district&&s.district!==f.district)return false;
+function matchFilter(s,f){if(f.district&&s.district!==f.district)return false;
  if(f.radius){const d=dist(s);if(d==null||d>f.radius)return false;}
  const [,a,b]=TIMES[f.time??'any'];const h=hm(s.starts);if(h<a||h>=b)return false;
  const wd=new Date(start(s)+10800000).getUTCDay();if(f.days==='weekdays'&&(wd===0||wd===6))return false;if(f.days==='weekends'&&wd>0&&wd<6)return false;
  if(f.minPay&&payout(s)<f.minPay)return false;return true;}
-function filterText(f){return [f.cats?.length?f.cats.map(c=>cats[c][0]).join(', '):'Все направления',f.radius?`до ${f.radius} км от дома`:f.district?`${f.district} район`:'весь город',f.time&&f.time!=='any'?TIMES[f.time][0].toLocaleLowerCase('ru'):'',f.days&&f.days!=='any'?DAYS[f.days].toLocaleLowerCase('ru'):'',f.minPay?`от ${rub(f.minPay)}`:''].filter(Boolean).join(' · ');}
+function filterText(f){return [f.radius?`до ${f.radius} км от дома`:f.district?`${f.district} район`:'весь город',f.time&&f.time!=='any'?TIMES[f.time][0].toLocaleLowerCase('ru'):'',f.days&&f.days!=='any'?DAYS[f.days].toLocaleLowerCase('ru'):'',f.minPay?`от ${rub(f.minPay)}`:''].filter(Boolean).join(' · ')||'Все смены';}
 const openFor=who=>shifts().filter(s=>!status(s)&&!s.people.includes(who)&&s.author!==who);
 function syncAlerts(){const s=subOf(), plus=isPlus();$('plus-badge').hidden=!plus;
  $('alerts-note').textContent=plus?`Смена+ · ${s.plan==='trial'?`бесплатно до ${dateFmt.format(s.trialUntil)}`:'активна'} · фильтров: ${s.filters.length}`:s.filters.length?`Сводка раз в день · фильтр: ${filterText(s.filters[0])}`:'Настройте, какие смены присылать';}
 function showAlerts(){const sub=subOf(), plus=isPlus(), body=[], open=openFor(persona());
  const card=el('div','','plus-card'), list=el('ul');
- for(const t of ['Мгновенный пуш от бота, как только вышла подходящая смена','Записаться можно прямо из уведомления','До 5 фильтров: направление, район или расстояние, время, минимальная сумма']){const li=el('li');li.append(icon('check'),el('span',t));list.append(li);}
+ for(const t of ['Мгновенный пуш от бота, как только вышла подходящая смена','Записаться можно прямо из уведомления','До 5 фильтров: район или расстояние, время, дни, минимальная сумма']){const li=el('li');li.append(icon('check'),el('span',t));list.append(li);}
  card.append(el('h3','Смена+'),list);
  if(plus)card.append(el('p',sub.plan==='trial'?`Подключена · бесплатно до ${dateFmt.format(sub.trialUntil)}`:'Подключена','plus-on'));
  else{const price=el('p','','plus-price');price.append(el('b','Бесплатно для первых пользователей'),document.createTextNode(` · ${TRIAL_DAYS} дней, потом ${rub(SUB_PRICE)} в месяц. Перед окончанием предупредим, сама не продлится`));
@@ -856,11 +888,10 @@ function showAlerts(){const sub=subOf(), plus=isPlus(), body=[], open=openFor(pe
  showSheet('Уведомления о сменах',body,[btn(full?(plus?`Максимум ${PLUS_FILTERS} фильтров`:'Больше фильтров в Смена+'):'Добавить фильтр',full?'secondary':'primary',()=>{if(full){if(!plus)toast('Подключите Смена+, чтобы добавить до 5 фильтров');return;}editFilter();})],()=>showAlerts());}
 function editFilter(){const f={id:`f-${Date.now()}`,cats:[],district:'',radius:0,time:'any',days:'any',minPay:0}, form2=el('div','','filter-form'), note=el('p','','match-note');
  const upd=()=>{const n=openFor(persona()).filter(s=>matchFilter(s,f)).length;note.textContent=`Сейчас под этот фильтр подходит ${n} ${plural(n,['смена','смены','смен'])}`;};
- const set=el('div','','chip-set');for(const [id,[name]] of Object.entries(cats)){const c=el('button',name,'chip');c.type='button';c.setAttribute('aria-pressed','false');c.onclick=()=>{f.cats=f.cats.includes(id)?f.cats.filter(x=>x!==id):[...f.cats,id];c.setAttribute('aria-pressed',String(f.cats.includes(id)));upd();};set.append(c);}
  const sel=(label,opts,onch)=>{const l=el('label',label), s=el('select');for(const [v,t] of opts)s.add(new Option(t,v));s.onchange=()=>{onch(s.value);upd();};l.append(s);return l;};
  const where=[['','Весь город'],...(homePt()?[['r3','До 3 км от дома'],['r5','До 5 км от дома'],['r10','До 10 км от дома']]:[]),...districts.map(d=>[d,`${d} район`])];
  const pay=el('label','Минимум за смену, ₽'), pin=el('input');pin.type='number';pin.min='0';pin.step='500';pin.inputMode='numeric';pin.placeholder='Например, 3000';pin.oninput=()=>{f.minPay=Number(pin.value)||0;upd();};pay.append(pin);
- form2.append(el('p','Направления','section-label'),set,sel('Где',where,v=>{f.radius=v.startsWith('r')?Number(v.slice(1)):0;f.district=v.startsWith('r')?'':v;}),sel('Время',Object.entries(TIMES).map(([k,v])=>[k,v[0]]),v=>{f.time=v;}),sel('Дни',Object.entries(DAYS),v=>{f.days=v;}),pay,note);upd();
+ form2.append(sel('Где',where,v=>{f.radius=v.startsWith('r')?Number(v.slice(1)):0;f.district=v.startsWith('r')?'':v;}),sel('Время',Object.entries(TIMES).map(([k,v])=>[k,v[0]]),v=>{f.time=v;}),sel('Дни',Object.entries(DAYS),v=>{f.days=v;}),pay,note);upd();
  showSheet('Новый фильтр',[form2,...(homePt()?[]:[el('p','Укажите в профиле, откуда едете, и появится фильтр по расстоянию','micro')])],[btn('Назад','secondary',showAlerts),btn('Сохранить','primary',()=>{const sub=subOf(), ok=saveSub({...sub,filters:[...sub.filters,f]});tap();syncAlerts();showAlerts();toast('Фильтр сохранён',ok);})]);}
 $('alerts').onclick=showAlerts;
 function notifyCount(post){return Object.keys(people).filter(w=>w!==post.author&&isPlus(w)&&subOf(w).filters.some(f=>matchFilter(post,f))).length;}
