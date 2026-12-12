@@ -532,16 +532,20 @@ dialog.dragging{animation:none;transition:none}
 @media(prefers-reduced-motion:reduce){.ambient::before,.ambient::after,.ob-halo,.ea-halo,.ea-tile,.ea-spark{animation:none!important}.ea-spark{opacity:.6}.job::before{display:none}}
 /* ===== свет на телефоне ===== */
 .job{transition:background-color .15s var(--ease),border-color .15s var(--ease),box-shadow .3s var(--ease),translate .3s cubic-bezier(.22,1,.36,1),scale .15s var(--ease)}
-/* 1. карточка в центре экрана подсвечена */
-.job.focus::before{opacity:1;animation:edge 3.2s linear infinite}
-.job.focus{translate:0 -2px;border-color:rgba(var(--glow),.35);box-shadow:0 12px 34px -16px rgba(var(--glow),.6)}
+/* 1. при появлении свет один раз обегает карточку */
+.job.reveal::before{animation:edge-once 1.4s cubic-bezier(.45,0,.25,1) var(--rd,0ms) both}
+.job.reveal{animation:reveal-glow 1.6s ease-out var(--rd,0ms) both}
+.job.reveal.enter{animation:rise-in .36s cubic-bezier(.22,1,.36,1) both,reveal-glow 1.6s ease-out var(--rd,0ms) both;animation-delay:calc(var(--i,0)*40ms),var(--rd,0ms)}
+@keyframes edge-once{0%{--edge:0deg;opacity:0}12%{opacity:1}80%{opacity:1}100%{--edge:360deg;opacity:0}}
+@keyframes reveal-glow{0%,100%{box-shadow:none}35%{box-shadow:0 10px 32px -16px rgba(var(--glow),.55)}}
 /* 2. палец на карточке: утапливается и загорается */
 .job.pressed{scale:.985;translate:0 0;border-color:rgba(var(--glow),.5);box-shadow:0 0 0 1px rgba(var(--glow),.35),0 8px 26px -12px rgba(var(--glow),.7)}
 .job.pressed::before{opacity:1}
-/* 3. «Срочно» светится всегда, тёплым */
-.job:has(.tag.hot)::before{opacity:1;animation:edge 4.5s linear infinite;background:conic-gradient(from var(--edge),transparent 0deg 280deg,rgba(248,113,113,.85) 315deg,#ffd0c2 330deg,rgba(248,113,113,.85) 345deg,transparent 360deg)}
-:root:not([data-theme=dark]) .job:has(.tag.hot)::before{background:conic-gradient(from var(--edge),transparent 0deg 280deg,rgba(220,38,38,.8) 315deg,#fb923c 330deg,rgba(220,38,38,.8) 345deg,transparent 360deg)}
-@media(prefers-reduced-motion:reduce){.job.focus,.job.pressed{translate:none;scale:none}}
+/* 3. «Срочно» светится всегда, тёплым, только в ленте исполнителя */
+#posts-list .tag.hot::before,:root[data-mode=hire] #feed-list .tag.hot::before{animation:none}
+:root[data-mode=work] #feed-list .job:has(.tag.hot)::before{opacity:1;animation:edge 4.5s linear infinite;background:conic-gradient(from var(--edge),transparent 0deg 280deg,rgba(248,113,113,.85) 315deg,#ffd0c2 330deg,rgba(248,113,113,.85) 345deg,transparent 360deg)}
+:root[data-mode=work]:not([data-theme=dark]) #feed-list .job:has(.tag.hot)::before{background:conic-gradient(from var(--edge),transparent 0deg 280deg,rgba(220,38,38,.8) 315deg,#fb923c 330deg,rgba(220,38,38,.8) 345deg,transparent 360deg)}
+@media(prefers-reduced-motion:reduce){.job.pressed{scale:none}}
 </style>
 </head>
 <body>
@@ -1163,16 +1167,14 @@ for(const id of ['ob-step1','ob-step2'])[...$(id).children].forEach((n,i)=>n.sty
 requestAnimationFrame(()=>{if(state.onboarded&&!location.hash.startsWith('#shift='))bootIn();});
 
 /* ===== свет на телефоне ===== */
-{const touch=matchMedia('(hover: none), (pointer: coarse)');let raf=0, cur=null;
- // 1. подсвечиваем карточку, которая ближе всего к центру экрана
- const pick=()=>{raf=0;let best=null, bd=Infinity;
-  if(touch.matches&&!sheet.open){const mid=innerHeight*.45;
-   for(const j of document.querySelectorAll('main section:not([hidden]) .list .job')){const r=j.getBoundingClientRect();if(r.bottom<60||r.top>innerHeight-90)continue;const d=Math.abs(r.top+r.height/2-mid);if(d<bd){bd=d;best=j;}}}
-  if(best!==cur||(best&&!best.classList.contains('focus'))){for(const j of document.querySelectorAll('.job.focus'))if(j!==best)j.classList.remove('focus');best?.classList.add('focus');cur=best;}};
- const ask=()=>{if(!raf)raf=requestAnimationFrame(pick);};
- addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);touch.addEventListener?.('change',ask);sheet.addEventListener('close',ask);
- const mo=new MutationObserver(()=>{for(const j of document.querySelectorAll('.job.focus'))j.classList.remove('focus');cur=null;ask();});for(const id of ['feed-list','mine-list','posts-list'])mo.observe($(id),{childList:true});
- for(const id of ['feed','mine','posts'])mo.observe($(id),{attributes:true,attributeFilter:['hidden']});
+{// 1. свет один раз пробегает по краю, когда карточка впервые въезжает на экран
+ const seen=new Set();
+ const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const j=e.target;io.unobserve(j);
+  const k=`${j.closest('.list')?.id}:${j.dataset.id}`;if(seen.has(k)||noMotion()||j.classList.contains('just-booked')){seen.add(k);continue;}seen.add(k);
+  j.classList.remove('reveal');void j.offsetWidth;j.style.setProperty('--rd',`${Math.min(+(j.style.getPropertyValue('--i')||0),6)*90+120}ms`);j.classList.add('reveal');
+  setTimeout(()=>j.classList.remove('reveal'),2200);}},{threshold:.45});
+ const watch=()=>{for(const j of document.querySelectorAll('.list .job'))if(!j.dataset.watched){j.dataset.watched='1';io.observe(j);}};
+ const mo=new MutationObserver(watch);for(const id of ['feed-list','mine-list','posts-list'])mo.observe($(id),{childList:true});watch();
  // 2. нажатие: карточка утапливается, шторка открывается чуть позже, чтобы свет было видно
  const release=()=>{for(const j of document.querySelectorAll('.job.pressed'))j.classList.remove('pressed');};
  document.addEventListener('pointerdown',e=>{const j=e.target.closest('.job');if(j&&!e.target.closest('.bookmark'))j.classList.add('pressed');},{passive:true});
@@ -1181,7 +1183,7 @@ requestAnimationFrame(()=>{if(state.onboarded&&!location.hash.startsWith('#shift
  document.addEventListener('click',e=>{const m=e.target.closest('.job-main');if(!m||passing||e.detail===0||noMotion())return;
   e.preventDefault();e.stopImmediatePropagation();const j=m.closest('.job');j?.classList.add('pressed');
   setTimeout(()=>{j?.classList.remove('pressed');if(!m.isConnected)return;passing=true;try{m.click();}finally{passing=false;}},130);},true);
- ask();}
+}
 
 initForm();applyProfile();applyTheme();applyMode();go(home(),false);moveSliders(true);if(!state.onboarded&&!location.hash.startsWith('#shift='))showOnboarding();openFromLink();
 </script>
