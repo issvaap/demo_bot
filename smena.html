@@ -448,6 +448,100 @@ dialog.dragging{animation:none;transition:none}
 .job .bookmark,.job .job-arrow{position:relative;z-index:1}
 @media(hover:hover){.job:hover{background:var(--raised);border-color:var(--line-2)}.job:hover .tile{box-shadow:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}button:active{transform:none}}
+/* ===== свет и жизнь ===== */
+@property --edge{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{--glow:74,222,128;--shine-hi:#86efac}
+:root:not([data-theme=dark]){--glow:22,163,74;--shine-hi:#22c55e}
+
+/* 7. фоновый свет сверху, смещается при скролле */
+.app{isolation:isolate}
+.app>header,.app>main{position:relative;z-index:1}
+.ambient{position:absolute;z-index:0;top:0;left:0;right:0;height:620px;overflow:hidden;pointer-events:none;will-change:transform,opacity}
+.ambient::before,.ambient::after{content:"";position:absolute;border-radius:50%}
+.ambient::before{left:50%;top:-260px;width:680px;height:560px;margin-left:-340px;background:radial-gradient(closest-side,rgba(var(--glow),.17),rgba(var(--glow),.06) 55%,transparent);animation:amb-a 16s ease-in-out infinite alternate}
+.ambient::after{right:-140px;top:60px;width:340px;height:300px;background:radial-gradient(closest-side,rgba(var(--glow),.08),transparent);animation:amb-b 20s ease-in-out infinite alternate}
+:root:not([data-theme=dark]) .ambient::before{background:radial-gradient(closest-side,rgba(var(--glow),.11),rgba(var(--glow),.04) 55%,transparent)}
+@keyframes amb-a{to{transform:translate3d(70px,30px,0) scale(1.08)}}
+@keyframes amb-b{to{transform:translate3d(-90px,50px,0)}}
+
+/* 1. стартовый экран: живой логотип на шейдере */
+.ob-hero{position:relative;display:grid;place-items:center;align-content:center;gap:8px;height:240px;border-radius:28px;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,#0b3d22,#14532d 55%,#166534);color:#f0fdf4;box-shadow:0 24px 60px -28px rgba(22,163,74,.7);animation:hero-in .7s cubic-bezier(.22,1,.36,1) both}
+.ob-bg{position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%}
+.ob-halo{position:absolute;z-index:-1;left:50%;top:42%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;background:radial-gradient(closest-side,rgba(187,247,208,.5),rgba(74,222,128,.22) 45%,transparent 72%);animation:breathe 3.6s ease-in-out infinite}
+.ob-logo{width:92px;height:auto;filter:drop-shadow(0 0 18px rgba(134,239,172,.6)) drop-shadow(0 10px 18px rgba(0,0,0,.35));animation:logo-in .9s cubic-bezier(.22,1.3,.36,1) .15s both}
+.ob-word{font-family:"Nunito","Onest",system-ui,sans-serif;font-size:32px;line-height:34px;font-weight:900;letter-spacing:-.01em;text-shadow:0 2px 16px rgba(0,0,0,.25);animation:rise-in .6s cubic-bezier(.22,1,.36,1) .4s both}
+.ob-word span{color:#86efac}
+#ob-step1>.ob-hero+h1{margin-top:12px}
+#ob-step1>*:not(.ob-hero),#ob-step2>*{animation:rise-in .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.45s + var(--k,0)*70ms)}
+#ob-step2>*{animation-delay:calc(var(--k,0)*60ms)}
+@keyframes hero-in{from{opacity:0;transform:scale(.96)}}
+@keyframes logo-in{from{opacity:0;transform:scale(.55) rotate(-10deg)}}
+@keyframes breathe{0%,100%{transform:scale(.9);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+:root[data-theme=dark] .top .brand-logo{filter:drop-shadow(0 0 8px rgba(74,222,128,.45))}
+
+/* вход в приложение для вернувшихся */
+.booting [data-boot]{animation:rise-in .55s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--k,0)*60ms)}
+
+/* 2. главные кнопки: волна от пальца и блик */
+.button.primary,.choice,.promo-slide .button,.plus-card .button{position:relative;overflow:hidden;isolation:isolate}
+.ripple{position:absolute;z-index:-1;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.6),rgba(255,255,255,.2) 60%,transparent);animation:ripple .65s cubic-bezier(.22,1,.36,1) forwards}
+.choice .ripple{background:radial-gradient(closest-side,rgba(var(--glow),.35),rgba(var(--glow),.1) 60%,transparent)}
+@keyframes ripple{from{transform:scale(0);opacity:1}to{transform:scale(1);opacity:0}}
+.button.primary::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-130%);animation:shine 6s ease-in-out 1.6s infinite}
+.button.primary.is-blocked::after,.button.primary:disabled::after{display:none}
+@keyframes shine{0%,74%{transform:translateX(-130%)}92%,100%{transform:translateX(130%)}}
+:root[data-theme=dark] .button.primary:not(.is-blocked):not(:disabled){box-shadow:0 8px 26px -10px rgba(74,222,128,.7)}
+.promo{box-shadow:0 18px 50px -24px rgba(22,163,74,.7)}
+
+/* 3. таббар: свечение под плашкой */
+:root[data-theme=dark] .tabbar .slide-ind{box-shadow:0 0 24px rgba(74,222,128,.42),0 0 2px rgba(134,239,172,.8)}
+:root:not([data-theme=dark]) .tabbar .slide-ind{box-shadow:0 6px 18px -4px rgba(22,163,74,.5)}
+
+/* 4. карточки: свет бежит по краю, «Срочно» мерцает */
+.job::before{content:"";position:absolute;z-index:2;inset:-1px;padding:1.5px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--edge),transparent 0deg 285deg,rgba(var(--glow),.9) 318deg,#fff 330deg,rgba(var(--glow),.9) 342deg,transparent 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .25s}
+:root:not([data-theme=dark]) .job::before{background:conic-gradient(from var(--edge),transparent 0deg 285deg,rgba(var(--glow),.9) 318deg,#4ade80 330deg,rgba(var(--glow),.9) 342deg,transparent 360deg)}
+@media(hover:hover){.job:hover::before{opacity:1;animation:edge 2.8s linear infinite}.job:hover{box-shadow:0 10px 32px -16px rgba(var(--glow),.55)}}
+.job.lit::before{opacity:1;animation:edge 1.1s cubic-bezier(.4,0,.2,1)}
+@keyframes edge{to{--edge:360deg}}
+.tag.hot{display:inline-flex;align-items:center;gap:5px}
+.tag.hot::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;animation:live 1.8s ease-out infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 60%,transparent);opacity:1}60%{box-shadow:0 0 0 6px transparent;opacity:.55}100%{box-shadow:0 0 0 0 transparent;opacity:1}}
+
+/* 5. перелив по сумме при появлении карточки */
+.job.enter .job-pay strong{background:linear-gradient(100deg,var(--ink) 0 38%,var(--shine-hi) 50%,var(--ink) 62% 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:money 1.2s ease-out both;animation-delay:calc(.25s + var(--i,0)*60ms)}
+@keyframes money{from{background-position:100% 0}to{background-position:0 0}}
+
+/* 6. искры после записи */
+.burst{position:fixed;z-index:40;width:0;height:0;pointer-events:none}
+.burst i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80;animation:spark .85s cubic-bezier(.15,.8,.3,1) both}
+.burst i:nth-child(3n){background:#bbf7d0;width:4px;height:4px}
+.burst b{position:absolute;left:-36px;top:-36px;width:72px;height:72px;border:2px solid #4ade80;border-radius:50%;box-shadow:0 0 18px rgba(74,222,128,.7),inset 0 0 12px rgba(74,222,128,.5);animation:flash .7s ease-out both}
+@keyframes spark{from{transform:translate(0,0) scale(var(--s,1));opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+@keyframes flash{from{transform:scale(.2);opacity:1}to{transform:scale(1.5);opacity:0}}
+.job.just-booked{box-shadow:0 0 0 1px rgba(var(--glow),.5),0 12px 36px -14px rgba(var(--glow),.7)}
+
+/* 8. пустые состояния */
+.empty-art{position:relative;display:grid;place-items:center;width:104px;height:84px}
+.ea-halo{position:absolute;inset:6px 18px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--glow),.32),transparent);animation:breathe 3.4s ease-in-out infinite}
+.ea-tile{position:relative;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--accent-soft);color:var(--accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);animation:float 3.4s ease-in-out infinite}
+.ea-tile .icon{width:26px;height:26px}
+.ea-spark{position:absolute;width:9px;height:9px;background:var(--accent-ink);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:twinkle 2.6s ease-in-out infinite}
+.ea-spark.s1{top:4px;left:12px}.ea-spark.s2{top:16px;right:8px;width:7px;height:7px;animation-delay:.9s}.ea-spark.s3{bottom:6px;left:24px;width:6px;height:6px;animation-delay:1.7s}
+@keyframes float{50%{transform:translateY(-6px) rotate(-4deg)}}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.ambient::before,.ambient::after,.ob-halo,.ea-halo,.ea-tile,.ea-spark{animation:none!important}.ea-spark{opacity:.6}.job::before{display:none}}
+/* ===== свет на телефоне ===== */
+.job{transition:background-color .15s var(--ease),border-color .15s var(--ease),box-shadow .3s var(--ease),translate .3s cubic-bezier(.22,1,.36,1),scale .15s var(--ease)}
+/* 1. карточка в центре экрана подсвечена */
+.job.focus::before{opacity:1;animation:edge 3.2s linear infinite}
+.job.focus{translate:0 -2px;border-color:rgba(var(--glow),.35);box-shadow:0 12px 34px -16px rgba(var(--glow),.6)}
+/* 2. палец на карточке: утапливается и загорается */
+.job.pressed{scale:.985;translate:0 0;border-color:rgba(var(--glow),.5);box-shadow:0 0 0 1px rgba(var(--glow),.35),0 8px 26px -12px rgba(var(--glow),.7)}
+.job.pressed::before{opacity:1}
+/* 3. «Срочно» светится всегда, тёплым */
+.job:has(.tag.hot)::before{opacity:1;animation:edge 4.5s linear infinite;background:conic-gradient(from var(--edge),transparent 0deg 280deg,rgba(248,113,113,.85) 315deg,#ffd0c2 330deg,rgba(248,113,113,.85) 345deg,transparent 360deg)}
+:root:not([data-theme=dark]) .job:has(.tag.hot)::before{background:conic-gradient(from var(--edge),transparent 0deg 280deg,rgba(220,38,38,.8) 315deg,#fb923c 330deg,rgba(220,38,38,.8) 345deg,transparent 360deg)}
+@media(prefers-reduced-motion:reduce){.job.focus,.job.pressed{translate:none;scale:none}}
 </style>
 </head>
 <body>
@@ -483,6 +577,7 @@ dialog.dragging{animation:none;transition:none}
 <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-15a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2"/></symbol>
 </svg>
 <div class="app">
+<div class="ambient" aria-hidden="true"></div>
 <header class="top"><div class="brand"><img class="brand-logo" alt="" src="data:image/png;base64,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"><span>смена<span class="dot">.</span></span><span class="mode-badge" data-modes="hire" hidden>для бизнеса</span></div><button class="location" id="location" type="button" aria-label="Санкт-Петербург. Выбрать район"><span data-icon="pin"></span><span class="loc-full">Санкт-Петербург</span><span class="loc-short">СПб</span><span data-icon="down"></span></button></header>
 <main>
 <section id="feed" aria-label="Лента смен">
@@ -516,7 +611,7 @@ dialog.dragging{animation:none;transition:none}
 <dialog id="sheet" aria-labelledby="sheet-title" tabindex="-1"><div class="sheet-top"><div class="handle" aria-hidden="true"></div><div class="sheet-heading"><h2 id="sheet-title"></h2><div class="sheet-tools"><button type="button" id="sheet-share" class="icon-btn" aria-label="Поделиться сменой" data-icon="share" hidden></button><button type="button" id="sheet-close" class="icon-btn" aria-label="Закрыть" data-icon="close"></button></div></div></div><div id="sheet-body" class="sheet-body"></div><div id="sheet-actions" class="sheet-actions" hidden></div></dialog>
 <template id="filters-template"><form class="filter-form"><label>Где<select name="where"><option value="">Весь город</option><option value="r3">До 3 км от дома</option><option value="r5">До 5 км от дома</option><option value="r10">До 10 км от дома</option></select></label><label>Когда<select name="when"><option value="">Любая дата</option><option value="today">Сегодня</option><option value="tomorrow">Завтра</option><option value="week">Ближайшие 7 дней</option><option value="weekend">Выходные</option><option value="range">Выбрать даты…</option></select></label><div class="pair date-range" hidden><label>С<input name="dateFrom" type="date"></label><label>По<input name="dateTo" type="date"></label></div><label>Время<select name="time"><option value="">Любое</option><option value="morning">Утро, начало до 12:00</option><option value="day">День, начало 12–17</option><option value="evening">Вечер, начало после 17</option></select></label><label>Минимум за смену, ₽<input name="minPay" type="number" min="0" step="500" inputmode="numeric" placeholder="Например, 3000"></label><p class="match-note" data-count></p></form></template>
 <div id="onboarding" class="onboarding" hidden>
-<div class="ob-inner" id="ob-step1"><div class="brand"><img class="brand-logo big" alt="" data-anim-logo><span>смена<span class="dot">.</span></span></div><h1 tabindex="-1">Подработка на день в Петербурге</h1><p>Что вы хотите сделать?</p>
+<div class="ob-inner" id="ob-step1"><div class="ob-hero"><canvas class="ob-bg" aria-hidden="true"></canvas><div class="ob-halo" aria-hidden="true"></div><img class="ob-logo" alt="" data-anim-logo><span class="ob-word">смена<span>.</span></span></div><h1 tabindex="-1">Подработка на день в Петербурге</h1><p>Что вы хотите сделать?</p>
 <button type="button" class="choice" data-choose="work"><span class="tile tint-violet" data-icon="search"></span><span><b>Найти подработку</b><small>Смены на день, оплата за смену</small></span><span data-icon="right"></span></button>
 <button type="button" class="choice" data-choose="hire"><span class="tile tint-mint" data-icon="people"></span><span><b>Найти людей на смену</b><small>Разместите смену и соберите команду</small></span><span data-icon="right"></span></button>
 <p class="micro">Режим можно поменять в профиле</p><p class="micro ob-terms">Продолжая, вы соглашаетесь с <button type="button" class="link" data-doc="rules">правилами сервиса</button></p></div>
@@ -601,7 +696,7 @@ const get=id=>shifts().find(s=>s.id===id);
 const saved=id=>(state.saved[persona()]??[]).includes(id);
 function toggleSave(id){const s=get(id);if(!s)return;const was=saved(id), who=persona();const list=state.saved[who]??[];const cache=s.demo&&!was?{...state.demo,[id]:s}:state.demo;
  const ok=store({...state,demo:cache,saved:{...state.saved,[who]:was?list.filter(x=>x!==id):[id,...list]}});refresh();tap();toast(was?'Убрано из закладок':'В закладках',ok);}
-function empty(glyph,title,copy,action){const box=el('div','','empty'), badge=el('span','','tile tint-violet');badge.append(icon(glyph));box.append(badge,el('h3',title),el('p',copy,'micro'));if(action)box.append(action);return box;}
+function empty(glyph,title,copy,action){const box=el('div','','empty'), badge=emptyArt(glyph);box.append(badge,el('h3',title),el('p',copy,'micro'));if(action)box.append(action);return box;}
 function card(s,mode){const own=s.author===persona(), j=el('article','',`job${s.id===justBooked&&mode==='booked'?' just-booked':''}`), main=el('button','','job-main'), content=el('span'), pay=el('span','','job-pay');main.type='button';j.dataset.id=s.id;main.addEventListener('click',()=>showJob(s.id,mode==='market'&&own?'posts':mode));
  const d=dist(s), meta=el('span',`${dateLabel(s)} · ${s.district}${d!=null&&!['posts','history'].includes(mode)?` · ${kmText(d)}`:''}`,'job-meta'), when=el('span','','job-time');when.append(timeChip(s),dayBar(s));content.append(el('span',s.title,'job-name'),meta,when);
  pay.append(el('strong',rub(payout(s))),el('small',`${rub(s.rate)}/ч`));content.append(pay);
@@ -720,7 +815,7 @@ function changeBooking(id,join){const s=get(id), who=persona();if(!s)return;
  if(!join&&(s.withdrawn||start(s)<=Date.now()||!s.people.includes(who))){sheet.close();refresh();toast('Отмена записи недоступна');return;}
  const item={...s,people:join?[...s.people,who]:s.people.filter(p=>p!==who)};
  const ok=store(s.demo?{...state,demo:{...state.demo,[id]:item}}:{...state,posts:state.posts.map(p=>p.id===id?item:p)});
- sheet.close();tap('medium');if(join){justBooked=id;setTimeout(()=>{justBooked='';},2500);mine='booked';go('mine');}else renderMine();toast(join?'Вы записаны на смену':'Запись отменена',ok);
+ sheet.close();tap('medium');if(join){justBooked=id;setTimeout(()=>{justBooked='';},2500);mine='booked';go('mine');setTimeout(burstBooked,200);}else renderMine();toast(join?'Вы записаны на смену':'Запись отменена',ok);
 }
 let leafletP=null, maps=[];
 function loadLeaflet(){if(window.L)return Promise.resolve(window.L);leafletP??=new Promise((ok,fail)=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(css);const js=document.createElement('script');js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';js.onload=()=>ok(window.L);js.onerror=()=>{leafletP=null;js.remove();fail();};document.head.append(js);});return leafletP;}
@@ -861,9 +956,9 @@ $('persona').onchange=e=>{const ok=store({...state,persona:e.target.value});mine
 $('theme').onchange=e=>{const ok=store({...state,theme:e.target.value});applyTheme();if(!ok)toast('Тема обновлена',false);};
 systemTheme.addEventListener('change',applyTheme);
 $('home-set').onclick=()=>pickPoint('Откуда вы едете',homePt(),p=>{const ok=store({...state,home:p});applyProfile();refresh();toast('Точка сохранена',ok);});
-function showOnboarding(){const old=$('ob-step1').querySelector('.ob-ticket');old?.remove();const sample=shifts().filter(s=>s.demo&&!status(s)).sort((a,b)=>start(a)-start(b))[0];if(sample){const t=ticket(sample,'Так выглядит смена');t.classList.add('ob-ticket');t.setAttribute('aria-hidden','true');$('ob-step1').querySelector('h1').after(t);}
+function showOnboarding(){setTimeout(()=>window.__obKick?.(),0);
  $('onboarding').hidden=false;$('ob-step1').hidden=false;$('ob-step2').hidden=true;$('ob-step1').querySelector('h1').focus({preventScroll:true});syncBack();}
-function finishOnboarding(){const ok=store({...state,onboarded:true});$('onboarding').hidden=true;mine='booked';applyMode();go(home(),false);if(!ok)toast('Готово',false);}
+function finishOnboarding(){bootIn();const ok=store({...state,onboarded:true});$('onboarding').hidden=true;mine='booked';applyMode();go(home(),false);if(!ok)toast('Готово',false);}
 for(const b of document.querySelectorAll('[data-choose]'))b.onclick=()=>{tap();store({...state,mode:b.dataset.choose});if(b.dataset.choose==='hire'||homePt())return finishOnboarding();$('ob-step1').hidden=true;$('ob-step2').hidden=false;$('ob-step2').querySelector('h1').focus({preventScroll:true});syncBack();};
 $('ob-skip').onclick=finishOnboarding;
 $('ob-locate').onclick=()=>locate(p=>{store({...state,home:p});applyProfile();finishOnboarding();toast('Местоположение сохранено');});
@@ -956,7 +1051,7 @@ function renderPromo(){const track=$('promo-track'), dots=$('promo-dots'), plus=
  track.replaceChildren(...slides);dots.replaceChildren(...slides.map((_,i)=>el('span','',i?'':'on')));
  track.onscroll=()=>{const i=Math.round(track.scrollLeft/track.clientWidth);[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));};}
 // Шейдер: медленные изумрудные разводы. Пауза, когда баннер не виден, открыта шторка или вкладка скрыта; без WebGL и при reduced motion остаётся CSS-градиент
-(function(){const cv=document.querySelector('.promo-bg'), reduce=matchMedia('(prefers-reduced-motion: reduce)');if(!cv)return;
+function mountShader(cv,isActive){const reduce=matchMedia('(prefers-reduced-motion: reduce)');if(!cv)return null;
  const gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!gl){cv.remove();return;}
  const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
  const fs=`precision mediump float;uniform vec2 r;uniform float t;
@@ -976,12 +1071,14 @@ function renderPromo(){const track=$('promo-track'), dots=$('promo-dots'), plus=
  const ur=gl.getUniformLocation(pr,'r'), ut=gl.getUniformLocation(pr,'t');let visible=true, last=0, raf=0;const t0=performance.now();
  const size=()=>{const k=Math.min(devicePixelRatio||1,1.5)*.6, w=Math.max(1,Math.round(cv.clientWidth*k)), h=Math.max(1,Math.round(cv.clientHeight*k));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}gl.viewport(0,0,w,h);gl.uniform2f(ur,w,h);};
  const draw=now=>{size();gl.uniform1f(ut,(now-t0)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);};
- const loop=now=>{raf=0;if(!visible||document.hidden||sheet.open||reduce.matches||view!=='feed')return;if(now-last>40){last=now;draw(now);}raf=requestAnimationFrame(loop);};
+ const loop=now=>{raf=0;if(!visible||document.hidden||reduce.matches||!isActive())return;if(now-last>40){last=now;draw(now);}raf=requestAnimationFrame(loop);};
  const kick=()=>{if(!raf)raf=requestAnimationFrame(loop);};
  new IntersectionObserver(e=>{visible=e[0].isIntersecting;kick();}).observe(cv);
  document.addEventListener('visibilitychange',kick);sheet.addEventListener('close',kick);reduce.addEventListener?.('change',()=>{draw(performance.now()+20000);kick();});
- addEventListener('resize',()=>{draw(performance.now());kick();});window.__promoKick=kick;
- draw(performance.now()+20000);kick();})();
+ addEventListener('resize',()=>{draw(performance.now());kick();});
+ draw(performance.now()+20000);kick();return kick;}
+window.__promoKick=mountShader(document.querySelector('.promo-bg'),()=>!sheet.open&&view==='feed');
+window.__obKick=mountShader(document.querySelector('.ob-bg'),()=>!$('onboarding').hidden);
 
 /* ===== Смена+: подписка на уведомления (демо, без оплаты) ===== */
 const SUB_PRICE=150, TRIAL_DAYS=30, FREE_FILTERS=1, PLUS_FILTERS=5;
@@ -1035,6 +1132,57 @@ if(location.protocol==='https:'){const sdk=document.createElement('script');sdk.
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null){state=read();applyProfile();applyTheme();applyMode();if(document.querySelector(`.tabbar [data-tab=${view}]`)?.hidden)go(home(),false);else refresh();}});
 window.addEventListener('focus',()=>{if(!sheet.open)refresh();});
 setInterval(()=>{if(!sheet.open&&!document.activeElement?.closest('.list'))refresh();},30000);
+/* ===== свет и жизнь ===== */
+function emptyArt(glyph){const w=el('span','','empty-art'), t=el('span','','ea-tile');t.append(icon(glyph));
+ w.append(el('span','','ea-halo'),t,el('span','','ea-spark s1'),el('span','','ea-spark s2'),el('span','','ea-spark s3'));w.setAttribute('aria-hidden','true');return w;}
+// искры и вспышка в точке
+function burstAt(x,y){if(noMotion())return;const layer=el('div','','burst');layer.style.left=`${x}px`;layer.style.top=`${y}px`;
+ for(let i=0;i<18;i++){const p=el('i'), a=i/18*Math.PI*2+Math.random()*.35, d=38+Math.random()*52;
+  p.style.setProperty('--dx',`${(Math.cos(a)*d).toFixed(1)}px`);p.style.setProperty('--dy',`${(Math.sin(a)*d).toFixed(1)}px`);
+  p.style.setProperty('--s',(.7+Math.random()*.8).toFixed(2));p.style.animationDelay=`${Math.round(Math.random()*70)}ms`;layer.append(p);}
+ layer.append(el('b'));document.body.append(layer);setTimeout(()=>layer.remove(),1200);}
+function burstBooked(){const card=document.querySelector('.job.just-booked');if(!card)return;
+ try{tg?.HapticFeedback?.notificationOccurred('success');}catch{}
+ const anchor=card.querySelector('.tag.good')||card;card.scrollIntoView?.({block:'nearest',behavior:'smooth'});
+ setTimeout(()=>{const r=anchor.getBoundingClientRect();burstAt(r.left+Math.min(r.width/2,40),r.top+r.height/2);},260);}
+// волна от пальца на главных кнопках, свет по краю карточки при нажатии
+document.addEventListener('pointerdown',e=>{if(noMotion())return;
+ const b=e.target.closest('.button.primary,.choice,.promo-slide .button,.plus-card .button');
+ if(b&&!b.disabled&&!b.classList.contains('is-blocked')){const r=b.getBoundingClientRect(), d=Math.hypot(Math.max(e.clientX-r.left,r.right-e.clientX),Math.max(e.clientY-r.top,r.bottom-e.clientY))*2, w=el('span','','ripple');
+  w.style.setProperty('--d',`${Math.round(d)}px`);w.style.left=`${e.clientX-r.left}px`;w.style.top=`${e.clientY-r.top}px`;b.append(w);w.addEventListener('animationend',()=>w.remove());}
+ const j=e.target.closest('.job');if(j&&!e.target.closest('.bookmark')){j.classList.remove('lit');void j.offsetWidth;j.classList.add('lit');setTimeout(()=>j.classList.remove('lit'),1150);}},{passive:true});
+// фоновый свет плавно уезжает при скролле
+{const amb=document.querySelector('.ambient');let raf=0;
+ const move=()=>{raf=0;const y=Math.max(0,scrollY);amb.style.transform=`translate3d(0,${(y*.55).toFixed(1)}px,0)`;amb.style.opacity=String(Math.max(.3,1-y/900).toFixed(3));};
+ if(amb)addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(move);},{passive:true});}
+// вход: шапка, баннер и поиск появляются лесенкой
+function bootIn(){if(noMotion())return;const nodes=[document.querySelector('.top'),...document.querySelectorAll('#feed .hero>*'),document.querySelector('#feed .search-row'),document.querySelector('#feed .section-row')].filter(Boolean);
+ nodes.forEach((n,i)=>{n.dataset.boot='';n.style.setProperty('--k',i);});document.documentElement.classList.add('booting');
+ setTimeout(()=>{document.documentElement.classList.remove('booting');for(const n of nodes)delete n.dataset.boot;},1400);}
+for(const id of ['ob-step1','ob-step2'])[...$(id).children].forEach((n,i)=>n.style.setProperty('--k',i));
+requestAnimationFrame(()=>{if(state.onboarded&&!location.hash.startsWith('#shift='))bootIn();});
+
+/* ===== свет на телефоне ===== */
+{const touch=matchMedia('(hover: none), (pointer: coarse)');let raf=0, cur=null;
+ // 1. подсвечиваем карточку, которая ближе всего к центру экрана
+ const pick=()=>{raf=0;let best=null, bd=Infinity;
+  if(touch.matches&&!sheet.open){const mid=innerHeight*.45;
+   for(const j of document.querySelectorAll('main section:not([hidden]) .list .job')){const r=j.getBoundingClientRect();if(r.bottom<60||r.top>innerHeight-90)continue;const d=Math.abs(r.top+r.height/2-mid);if(d<bd){bd=d;best=j;}}}
+  if(best!==cur||(best&&!best.classList.contains('focus'))){for(const j of document.querySelectorAll('.job.focus'))if(j!==best)j.classList.remove('focus');best?.classList.add('focus');cur=best;}};
+ const ask=()=>{if(!raf)raf=requestAnimationFrame(pick);};
+ addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);touch.addEventListener?.('change',ask);sheet.addEventListener('close',ask);
+ const mo=new MutationObserver(()=>{for(const j of document.querySelectorAll('.job.focus'))j.classList.remove('focus');cur=null;ask();});for(const id of ['feed-list','mine-list','posts-list'])mo.observe($(id),{childList:true});
+ for(const id of ['feed','mine','posts'])mo.observe($(id),{attributes:true,attributeFilter:['hidden']});
+ // 2. нажатие: карточка утапливается, шторка открывается чуть позже, чтобы свет было видно
+ const release=()=>{for(const j of document.querySelectorAll('.job.pressed'))j.classList.remove('pressed');};
+ document.addEventListener('pointerdown',e=>{const j=e.target.closest('.job');if(j&&!e.target.closest('.bookmark'))j.classList.add('pressed');},{passive:true});
+ for(const t of ['pointerup','pointercancel','pointerleave','scroll'])addEventListener(t,release,{passive:true,capture:true});
+ let passing=false;
+ document.addEventListener('click',e=>{const m=e.target.closest('.job-main');if(!m||passing||e.detail===0||noMotion())return;
+  e.preventDefault();e.stopImmediatePropagation();const j=m.closest('.job');j?.classList.add('pressed');
+  setTimeout(()=>{j?.classList.remove('pressed');if(!m.isConnected)return;passing=true;try{m.click();}finally{passing=false;}},130);},true);
+ ask();}
+
 initForm();applyProfile();applyTheme();applyMode();go(home(),false);moveSliders(true);if(!state.onboarded&&!location.hash.startsWith('#shift='))showOnboarding();openFromLink();
 </script>
 </body>
