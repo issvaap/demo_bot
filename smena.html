@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fafafa">
 <title>Смена · Mini App — Redesign</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,6 +28,8 @@
   background:var(--outside);color:var(--ink);
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
 }
+/* корень всегда «умеет» тёмную тему, иначе Android WebView в Telegram сам перекрашивает страницу; саму тему контролов задаём на body */
+:root{color-scheme:light dark!important}:root[data-theme=dark] body{color-scheme:dark}:root:not([data-theme=dark]) body{color-scheme:light}
 :root[data-theme=dark]{
   color-scheme:dark;
   --outside:#0f0f10;--bg:#141415;--card:#19191b;--raised:#232325;--field:#141415;
@@ -546,6 +549,68 @@ dialog.dragging{animation:none;transition:none}
 :root[data-mode=work] #feed-list .job:has(.tag.hot)::before{opacity:1;animation:edge 4.5s linear infinite;background:conic-gradient(from var(--edge),transparent 0deg 280deg,rgba(248,113,113,.85) 315deg,#ffd0c2 330deg,rgba(248,113,113,.85) 345deg,transparent 360deg)}
 :root[data-mode=work]:not([data-theme=dark]) #feed-list .job:has(.tag.hot)::before{background:conic-gradient(from var(--edge),transparent 0deg 280deg,rgba(220,38,38,.8) 315deg,#fb923c 330deg,rgba(220,38,38,.8) 345deg,transparent 360deg)}
 @media(prefers-reduced-motion:reduce){.job.pressed{scale:none}}
+
+/* ===== города, район по адресу ===== */
+.district-auto{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:-4px;padding:10px 12px;border:1px dashed var(--line-2);border-radius:12px;color:var(--ink-2);font-size:14px;line-height:20px}
+.district-auto .icon{flex:none;width:16px;height:16px;color:var(--muted)}
+.district-auto #district-text{flex:1;min-width:0}
+.district-auto.is-set{border-style:solid;border-color:rgba(var(--glow),.35);background:var(--accent-soft);color:var(--ink)}
+.district-auto.is-set .icon{color:var(--accent-ink)}
+.district-auto .link{flex:none;padding:4px 2px;border:0;background:none;color:var(--accent-ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.city-pick{display:inline-flex;gap:4px;justify-self:start;padding:4px;border-radius:14px;background:var(--raised)}
+.city-pick button{min-height:36px;padding:0 16px;border:0;border-radius:10px;background:none;color:var(--ink-2);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .2s,color .2s}
+.city-pick button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 0 var(--line-2),0 4px 14px -8px rgba(var(--glow),.6)}
+
+/* ===== свои пикеры ===== */
+.pk-native{display:none!important}
+.pk-btn{display:flex;align-items:center;gap:10px;width:100%;min-width:0;height:48px;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--field);color:var(--ink);font:inherit;font-size:16px;font-weight:400;text-align:left;cursor:pointer;transition:border-color .15s var(--ease),box-shadow .15s var(--ease),background-color .15s var(--ease)}
+.pk-btn .icon{flex:none;width:18px;height:18px;color:var(--muted)}
+.pk-btn:not(.pk-date):not(.pk-time) .icon{order:2;margin-left:auto}
+.pk-val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-time .pk-val{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.pk-btn.is-empty .pk-val{color:var(--muted)}
+.pk-btn:focus-visible{outline:none;border-color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-soft)}
+.pk-btn:active{background:var(--raised)}
+.pk-btn:disabled{opacity:.5;cursor:default}
+.pk-native[aria-invalid=true]+.pk-btn{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+@media(hover:hover){.pk-btn:hover{border-color:var(--muted)}}
+dialog.picker{z-index:60}
+.pk-top{padding-top:8px}
+.pk-top h2{font-size:18px;line-height:24px;font-weight:600}
+.pk-body{display:grid;gap:12px;padding:4px 16px calc(16px + var(--tg-safe-bottom,0px));overflow:auto;overscroll-behavior:contain}
+.pk-foot{display:grid;gap:8px;padding:0 16px calc(16px + var(--tg-safe-bottom,0px))}
+.pk-body:has(+.pk-foot:not([hidden])){padding-bottom:12px}
+.pk-list{display:grid;gap:2px;margin:0 -8px}
+.pk-opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer;transition:background-color .15s var(--ease)}
+.pk-opt-text{display:grid;flex:1;min-width:0}
+.pk-opt-text small{color:var(--muted);font-size:13px;line-height:18px}
+.pk-opt .icon{flex:none;width:20px;height:20px;color:var(--accent-ink);stroke-width:2.2}
+.pk-opt[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.pk-opt:active:not(:disabled){background:var(--raised)}
+.pk-opt:disabled{opacity:.45;cursor:default}
+@media(hover:hover){.pk-opt:hover:not(:disabled):not([aria-pressed=true]){background:var(--raised)}}
+.pk-quick{display:flex;flex-wrap:wrap;gap:8px}
+.pk-quick .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pk-cal-head{display:flex;align-items:center;justify-content:space-between}
+.pk-cal-head b{font-size:16px;font-weight:600}
+.pk-cal-head .icon-btn{width:40px;height:40px;border:0;background:var(--raised)}
+.pk-cal-head .icon-btn:disabled{opacity:.3}
+.pk-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;justify-items:center}
+.pk-wd{padding:4px 0;color:var(--muted);font-size:12px;line-height:16px;font-weight:600}
+.pk-day{width:100%;max-width:44px;aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--ink);font:inherit;font-size:15px;font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .15s var(--ease),transform .1s var(--ease)}
+.pk-day.weekend{color:var(--ink-2)}
+.pk-day.today{box-shadow:inset 0 0 0 1.5px var(--accent-ink);color:var(--accent-ink);font-weight:600}
+.pk-day[aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:600;box-shadow:0 6px 18px -8px rgba(var(--glow),.8)}
+.pk-day:disabled{color:var(--muted);opacity:.35;cursor:default}
+.pk-day:active:not(:disabled){transform:scale(.92)}
+@media(hover:hover){.pk-day:hover:not(:disabled):not([aria-pressed=true]){background:var(--raised)}}
+.pk-wheels{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;height:220px}
+.pk-band{position:absolute;left:0;right:0;top:88px;height:44px;border-radius:12px;background:var(--raised);pointer-events:none}
+.pk-wheel{position:relative;width:84px;height:220px;padding:88px 0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);outline:none}
+.pk-wheel::-webkit-scrollbar{display:none}
+.pk-cell{display:block;width:100%;height:44px;border:0;background:none;color:var(--muted);font-family:var(--mono);font-size:24px;line-height:44px;font-variant-numeric:tabular-nums;text-align:center;scroll-snap-align:center;cursor:pointer;transition:color .12s,font-weight .12s}
+.pk-cell.on{color:var(--ink);font-weight:600}
+.pk-colon{position:relative;font-family:var(--mono);font-size:24px;font-weight:600;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -555,7 +620,7 @@ dialog.dragging{animation:none;transition:none}
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
-<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
 <symbol id="i-case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18m-9-1v3"/></symbol>
@@ -597,10 +662,10 @@ dialog.dragging{animation:none;transition:none}
 <section id="create" hidden><div class="page-head"><h1 tabindex="-1">Новая смена</h1><p id="step-label"></p></div><div class="progress" id="progress" aria-hidden="true"><span></span><span></span></div>
 <form id="create-form"><div id="step-one" class="form-card">
 <label>Кого ищете?<input name="title" placeholder="Например, бариста" minlength="2" maxlength="80" required></label>
-<label>Адрес<div class="addr-wrap"><input name="address" placeholder="Начните вводить: Комендантский 17" maxlength="120" autocomplete="off" spellcheck="false"><div id="addr-suggest" class="suggest" role="listbox" hidden></div></div></label><input type="hidden" name="lat"><input type="hidden" name="lon"><div class="pin-row"><span class="micro" id="pin-note"></span><button type="button" class="button secondary small" id="pin-set">На карте</button></div>
-<label>Район<select name="district" required><option value="">Выберите</option></select></label>
-<div class="pair date-pair"><label>Дата, по СПб<input name="day" type="date" required></label><label>Мест<input name="capacity" type="number" min="1" max="100" value="1" required></label></div>
-<div class="pair"><label>С<input name="starts" type="time" value="09:00" required></label><label>До<input name="ends" type="time" value="17:00" required></label></div>
+<label>Адрес<div class="addr-wrap"><input name="address" placeholder="Начните вводить: Комендантский 17" maxlength="120" autocomplete="off" spellcheck="false" required><div id="addr-suggest" class="suggest" role="listbox" hidden></div></div></label><input type="hidden" name="lat"><input type="hidden" name="lon"><div class="pin-row"><span class="micro" id="pin-note"></span><button type="button" class="button secondary small" id="pin-set">На карте</button></div>
+<div class="district-auto" id="district-auto"><span data-icon="pin"></span><span id="district-text">Район определится по адресу</span><button type="button" class="link" id="district-edit" hidden>Изменить</button></div><label id="district-manual" hidden>Район<select name="district" required><option value="">Выберите</option></select></label>
+<div class="pair date-pair"><label>Дата<input name="day" data-pk-title="Дата смены" type="date" required></label><label>Мест<input name="capacity" type="number" min="1" max="100" value="1" required></label></div>
+<div class="pair"><label>С<input name="starts" data-pk-title="Начало смены" type="time" value="09:00" required></label><label>До<input name="ends" data-pk-title="Конец смены" type="time" value="17:00" required></label></div>
 <label>Ставка исполнителя, ₽/ч<input name="rate" type="number" min="1" max="100000" inputmode="numeric" placeholder="600" required></label>
 <label>Когда выплата<input name="payday" maxlength="60" placeholder="Например, сразу после смены" autocomplete="off" required></label>
 <p id="estimate" class="estimate" hidden></p><label>Что нужно делать<textarea name="details" rows="3" maxlength="600" placeholder="Задачи, требования, что взять с собой"></textarea></label>
@@ -613,9 +678,9 @@ dialog.dragging{animation:none;transition:none}
 <nav class="tabbar" aria-label="Главное меню"><button type="button" data-tab="posts" data-modes="hire" hidden><span data-icon="case"></span>Объявления</button><button type="button" data-tab="feed"><span data-icon="search"></span>Смены</button><button type="button" data-tab="mine" data-modes="work"><span data-icon="calendar"></span>Мои</button><button type="button" data-tab="create" data-modes="hire" hidden><span data-icon="plus"></span>Разместить</button><button type="button" data-tab="profile"><span data-icon="user"></span>Профиль</button></nav>
 </div>
 <dialog id="sheet" aria-labelledby="sheet-title" tabindex="-1"><div class="sheet-top"><div class="handle" aria-hidden="true"></div><div class="sheet-heading"><h2 id="sheet-title"></h2><div class="sheet-tools"><button type="button" id="sheet-share" class="icon-btn" aria-label="Поделиться сменой" data-icon="share" hidden></button><button type="button" id="sheet-close" class="icon-btn" aria-label="Закрыть" data-icon="close"></button></div></div></div><div id="sheet-body" class="sheet-body"></div><div id="sheet-actions" class="sheet-actions" hidden></div></dialog>
-<template id="filters-template"><form class="filter-form"><label>Где<select name="where"><option value="">Весь город</option><option value="r3">До 3 км от дома</option><option value="r5">До 5 км от дома</option><option value="r10">До 10 км от дома</option></select></label><label>Когда<select name="when"><option value="">Любая дата</option><option value="today">Сегодня</option><option value="tomorrow">Завтра</option><option value="week">Ближайшие 7 дней</option><option value="weekend">Выходные</option><option value="range">Выбрать даты…</option></select></label><div class="pair date-range" hidden><label>С<input name="dateFrom" type="date"></label><label>По<input name="dateTo" type="date"></label></div><label>Время<select name="time"><option value="">Любое</option><option value="morning">Утро, начало до 12:00</option><option value="day">День, начало 12–17</option><option value="evening">Вечер, начало после 17</option></select></label><label>Минимум за смену, ₽<input name="minPay" type="number" min="0" step="500" inputmode="numeric" placeholder="Например, 3000"></label><p class="match-note" data-count></p></form></template>
+<template id="filters-template"><form class="filter-form"><label>Где<select name="where"><option value="">Весь город</option><option value="r3">До 3 км от дома</option><option value="r5">До 5 км от дома</option><option value="r10">До 10 км от дома</option></select></label><label>Когда<select name="when"><option value="">Любая дата</option><option value="today">Сегодня</option><option value="tomorrow">Завтра</option><option value="week">Ближайшие 7 дней</option><option value="weekend">Выходные</option><option value="range">Выбрать даты…</option></select></label><div class="pair date-range" hidden><label>С<input name="dateFrom" data-pk-title="Смены с" type="date"></label><label>По<input name="dateTo" data-pk-title="Смены по" type="date"></label></div><label>Время<select name="time"><option value="">Любое</option><option value="morning">Утро, начало до 12:00</option><option value="day">День, начало 12–17</option><option value="evening">Вечер, начало после 17</option></select></label><label>Минимум за смену, ₽<input name="minPay" type="number" min="0" step="500" inputmode="numeric" placeholder="Например, 3000"></label><p class="match-note" data-count></p></form></template>
 <div id="onboarding" class="onboarding" hidden>
-<div class="ob-inner" id="ob-step1"><div class="ob-hero"><canvas class="ob-bg" aria-hidden="true"></canvas><div class="ob-halo" aria-hidden="true"></div><img class="ob-logo" alt="" data-anim-logo><span class="ob-word">смена<span>.</span></span></div><h1 tabindex="-1">Подработка на день в Петербурге</h1><p>Что вы хотите сделать?</p>
+<div class="ob-inner" id="ob-step1"><div class="ob-hero"><canvas class="ob-bg" aria-hidden="true"></canvas><div class="ob-halo" aria-hidden="true"></div><img class="ob-logo" alt="" data-anim-logo><span class="ob-word">смена<span>.</span></span></div><h1 tabindex="-1">Подработка на день</h1><div class="city-pick" id="ob-city" role="group" aria-label="Город"><button type="button" data-city="spb">Петербург</button><button type="button" data-city="msk">Москва</button></div><p>Что вы хотите сделать?</p>
 <button type="button" class="choice" data-choose="work"><span class="tile tint-violet" data-icon="search"></span><span><b>Найти подработку</b><small>Смены на день, оплата за смену</small></span><span data-icon="right"></span></button>
 <button type="button" class="choice" data-choose="hire"><span class="tile tint-mint" data-icon="people"></span><span><b>Найти людей на смену</b><small>Разместите смену и соберите команду</small></span><span data-icon="right"></span></button>
 <p class="micro">Режим можно поменять в профиле</p><p class="micro ob-terms">Продолжая, вы соглашаетесь с <button type="button" class="link" data-doc="rules">правилами сервиса</button></p></div>
@@ -635,7 +700,29 @@ const DAY=86400000, key='smena-mini-v1', BOOST=50;
 const APP_LINK='';
 // Юзернейм аккаунта или бота поддержки без @, например 'smena_support'. Пока пусто, кнопка показывает подсказку.
 const SUPPORT_USERNAME='';
-const districts='Адмиралтейский Василеостровский Выборгский Калининский Кировский Колпинский Красногвардейский Красносельский Кронштадтский Курортный Московский Невский Петроградский Петродворцовый Приморский Пушкинский Фрунзенский Центральный'.split(' ');
+const SPB_DISTRICTS='Адмиралтейский Василеостровский Выборгский Калининский Кировский Колпинский Красногвардейский Красносельский Кронштадтский Курортный Московский Невский Петроградский Петродворцовый Приморский Пушкинский Фрунзенский Центральный'.split(' ');
+// Москва: районом считаем административный округ — так привычнее и не 125 пунктов в фильтре
+const MSK_OKRUGS=[['ЦАО','Центральный'],['САО','Северный'],['СВАО','Северо-Восточный'],['ВАО','Восточный'],['ЮВАО','Юго-Восточный'],['ЮАО','Южный'],['ЮЗАО','Юго-Западный'],['ЗАО','Западный'],['СЗАО','Северо-Западный'],['ЗелАО','Зеленоградский'],['НАО','Новомосковский'],['ТАО','Троицкий']];
+// районы Москвы -> округ: геокодер часто отдаёт только район
+const MSK_RAIONS={
+ 'ЦАО':'Арбат|Басманный|Замоскворечье|Красносельский|Мещанский|Пресненский|Таганский|Тверской|Хамовники|Якиманка',
+ 'САО':'Аэропорт|Беговой|Бескудниковский|Войковский|Восточное Дегунино|Головинский|Дмитровский|Западное Дегунино|Коптево|Левобережный|Молжаниновский|Савеловский|Сокол|Тимирязевский|Ховрино|Хорошевский',
+ 'СВАО':'Алексеевский|Алтуфьевский|Бабушкинский|Бибирево|Бутырский|Лианозово|Лосиноостровский|Марфино|Марьина Роща|Останкинский|Отрадное|Ростокино|Свиблово|Северное Медведково|Северный|Южное Медведково|Ярославский',
+ 'ВАО':'Богородское|Вешняки|Восточное Измайлово|Восточный|Гольяново|Ивановское|Измайлово|Косино-Ухтомский|Метрогородок|Новогиреево|Новокосино|Перово|Преображенское|Северное Измайлово|Соколиная Гора|Сокольники',
+ 'ЮВАО':'Выхино-Жулебино|Капотня|Кузьминки|Лефортово|Люблино|Марьино|Некрасовка|Нижегородский|Печатники|Рязанский|Текстильщики|Южнопортовый',
+ 'ЮАО':'Бирюлево Восточное|Бирюлево Западное|Братеево|Даниловский|Донской|Зябликово|Москворечье-Сабурово|Нагатино-Садовники|Нагатинский Затон|Нагорный|Орехово-Борисово Северное|Орехово-Борисово Южное|Царицыно|Чертаново Северное|Чертаново Центральное|Чертаново Южное',
+ 'ЮЗАО':'Академический|Гагаринский|Зюзино|Коньково|Котловка|Ломоносовский|Обручевский|Северное Бутово|Теплый Стан|Черемушки|Южное Бутово|Ясенево',
+ 'ЗАО':'Внуково|Дорогомилово|Крылатское|Кунцево|Можайский|Ново-Переделкино|Очаково-Матвеевское|Проспект Вернадского|Раменки|Солнцево|Тропарево-Никулино|Филевский Парк|Фили-Давыдково',
+ 'СЗАО':'Куркино|Митино|Покровское-Стрешнево|Северное Тушино|Строгино|Хорошево-Мневники|Щукино|Южное Тушино',
+ 'ЗелАО':'Матушкино|Савелки|Старое Крюково|Силино|Крюково|Зеленоград',
+ 'НАО':'Сосенское|Коммунарка|Щербинка|Московский|Внуковское|Десеновское|Филимонковское|Воскресенское|Марушкинское|Рязановское|Кокошкино',
+ 'ТАО':'Троицк|Вороновское|Киевский|Клёновское|Краснопахорское|Михайлово-Ярцевское|Новофедоровское|Первомайское|Роговское|Щаповское'};
+const CITIES={
+ spb:{id:'spb',name:'Санкт-Петербург',short:'СПб',title:'Петербург',where:'в Петербурге',center:[59.9386,30.3141],box:'29.40,59.60,30.80,60.25',districts:SPB_DISTRICTS,label:d=>`${d} район`},
+ msk:{id:'msk',name:'Москва',short:'МСК',title:'Москва',where:'в Москве',center:[55.7558,37.6173],box:'36.80,55.10,38.00,56.05',districts:MSK_OKRUGS.map(o=>o[0]),label:d=>d}};
+const cityId=()=>CITIES[state.city]?state.city:'spb', CITY=()=>CITIES[cityId()], cityOf=s=>CITIES[s?.city]?s.city:'spb';
+const dLabel=(d,c=cityId())=>d?CITIES[c].label(d):'';
+let districts=SPB_DISTRICTS; // настоящий список ставит applyCity() после чтения настроек
 const cats={events:['События','spark','violet'],food:['Кафе','cup','peach'],logistics:['Склад и доставка','box','mint'],retail:['Магазины','bag','blue'],other:['Другое','case','pink']};
 const people={worker1:'Пользователь 1',worker2:'Пользователь 2',owner:'Пользователь 3'};
 const plans=[{id:'day',days:1,title:'1 день',price:75,note:'Пост на 1 день'},{id:'three',days:3,title:'3 дня',price:250,note:'225 ₽ + 25 ₽ наценка'},{id:'week',days:7,title:'7 дней',price:590,note:'525 ₽ + 65 ₽ наценка'}];
@@ -653,7 +740,7 @@ const timeChip=s=>el('span',`${times(s)} · ${hoursText(s)}`,'time');
 const hm=t=>{const [h,m]=t.split(':').map(Number);return h+m/60;};
 function dayBar(s){const bar=el('span','','daybar'), f=el('span','','daybar-fill'), a=hm(s.starts), b=hm(s.ends);f.style.left=`${a/24*100}%`;f.style.width=`${Math.max(b-a,.5)/24*100}%`;bar.append(f);bar.setAttribute('aria-hidden','true');bar.title=`${times(s)} из суток`;return bar;}
 function ticket(s,label,tag='div',withTitle=true){const t=el(tag,'','ticket');if(tag==='button')t.type='button';const main=el('span','','t-main'), stub=el('span','','t-stub'), tm=el('span','','t-times');
- tm.append(el('b',s.starts),el('i'),el('b',s.ends));main.append(el('span',label,'t-label'),...(withTitle?[el('span',s.title,'t-title')]:[]),el('span',[s.address,`${s.district} район`].filter(Boolean).join(' · '),'t-place'),tm,dayBar(s));
+ tm.append(el('b',s.starts),el('i'),el('b',s.ends));main.append(el('span',label,'t-label'),...(withTitle?[el('span',s.title,'t-title')]:[]),el('span',[s.address,dLabel(s.district,cityOf(s))].filter(Boolean).join(' · '),'t-place'),tm,dayBar(s));
  stub.append(el('strong',rub(payout(s))),el('small','за смену'),el('small',`${rub(s.rate)}/ч · ${hoursText(s)}`));t.append(main,stub);return t;}
 const fixtures=[
  ['Бариста на утро','food','Центральный',1,'08:00','14:00',650,2,'Готовить напитки и поддерживать порядок на баре. Нужен опыт работы с кофемашиной.',{payday:'Сразу после смены',address:'Невский пр., 60',lat:59.9334,lon:30.3445}],
@@ -662,7 +749,14 @@ const fixtures=[
  ['Помощник в магазине','retail','Приморский',2,'10:00','16:00',520,2,'Разложить товары и подготовить витрины.',{payday:'Сразу после смены',address:'Комендантский пр., 17',lat:60.0080,lon:30.2580}],
  ['Грузчик на переезд','logistics','Петроградский',2,'13:00','17:00',750,2,'Перенести коробки и помочь с погрузкой.',{payday:'Сразу после смены',urgent:true,address:'Большой пр. П.С., 50',lat:59.9620,lon:30.3030}],
  ['Администратор фотостудии','other','Московский',3,'10:00','17:00',600,1,'Встречать клиентов и готовить зал между съёмками.',{payday:'В тот же день, на карту',address:'Московский пр., 150',lat:59.8700,lon:30.3200}],
+ ['Бариста в кофейню','food','ЦАО',1,'08:00','15:00',700,2,'Готовить кофе и помогать на кассе. Нужен опыт с кофемашиной.',{city:'msk',payday:'Сразу после смены',address:'Мясницкая ул., 24/7с1',lat:55.7626,lon:37.6366}],
+ ['Хостес на конференцию','events','ЗАО',1,'09:00','18:00',650,4,'Регистрировать гостей и помогать с навигацией по залу.',{city:'msk',payday:'На следующий день',people:['worker2'],address:'Кутузовский пр., 32',lat:55.7406,lon:37.5332}],
+ ['Грузчик на переезд офиса','logistics','САО',2,'10:00','16:00',800,3,'Разобрать и перенести мебель, погрузить коробки в машину.',{city:'msk',payday:'Сразу после смены',urgent:true,address:'Ленинградский пр., 37',lat:55.7900,lon:37.5300}],
+ ['Сборщик заказов','logistics','ЮВАО',2,'09:00','21:00',520,6,'Собирать заказы на складе по сканеру. Обед за счёт склада.',{city:'msk',payday:'В течение 3 дней',address:'Волгоградский пр., 42к5',lat:55.7090,lon:37.7290}],
+ ['Промоутер в ТЦ','events','СВАО',3,'12:00','20:00',550,2,'Проводить дегустацию и рассказывать о продукте.',{city:'msk',payday:'В тот же день, на карту',address:'пр. Мира, 211к2',lat:55.8452,lon:37.6610}],
+ ['Официант на банкет','food','ЮЗАО',4,'17:00','23:00',750,5,'Обслуживать гостей на свадебном банкете. Форма: чёрный низ, белый верх.',{city:'msk',payday:'Сразу после смены',address:'Ленинский пр., 90',lat:55.6820,lon:37.5430}],
  // уже прошедшие смены, чтобы в демо была история
+ ['Курьер-пешеход','logistics','ЦАО',-3,'10:00','16:00',500,3,'Доставлять документы по центру.',{city:'msk',people:['worker1','owner']}],
  ['Промоутер у метро','events','Приморский',-2,'12:00','18:00',500,3,'Раздавать листовки у выхода из метро.',{people:['worker1','worker2','owner']}],
  ['Сборщик заказов','logistics','Выборгский',-6,'09:00','15:00',560,4,'Собирать заказы на складе маркетплейса.',{people:['worker1','worker2','owner']}],
  ['Официант на банкет','food','Центральный',-12,'17:00','23:00',700,5,'Обслуживать гостей на банкете.',{people:['worker1','owner']}]
@@ -714,13 +808,13 @@ function card(s,mode){const own=s.author===persona(), j=el('article','',`job${s.
  main.append(tile(s),content);j.append(main);
  if(['posts','market','history'].includes(mode)){const arrow=el('span','','job-arrow');arrow.setAttribute('aria-hidden','true');arrow.append(icon('right'));j.append(arrow);}else{const b=el('button','','icon-btn bookmark');b.type='button';b.setAttribute('aria-label','Закладка');b.setAttribute('aria-pressed',String(saved(s.id)));b.append(icon('save'));b.addEventListener('click',e=>{toggleSave(s.id);document.querySelector(`#${view} .bookmark[data-id="${CSS.escape(s.id)}"]`)?.classList.add('pop');if(e.detail===0)[...document.querySelectorAll(`#${view} .bookmark`)].find(x=>x.dataset.id===s.id)?.focus({preventScroll:true});});b.dataset.id=s.id;j.append(b);}return j;}
 function resetFilters(){filters={...NOFILTER};$('search').value='';renderFeed();}
-function passFilters(s,f=filters){const w=f.where||'';if(w.startsWith('r')){const d=dist(s);if(d==null||d>Number(w.slice(1)))return false;}else if(w&&s.district!==w)return false;
+function passFilters(s,f=filters){if(cityOf(s)!==cityId())return false;const w=f.where||'';if(w.startsWith('r')){const d=dist(s);if(d==null||d>Number(w.slice(1)))return false;}else if(w&&s.district!==w)return false;
  if(f.when==='today'&&s.day!==day())return false;if(f.when==='tomorrow'&&s.day!==day(1))return false;if(f.when==='week'&&s.day>day(6))return false;
  if(f.when==='range'){if(f.dateFrom&&s.day<f.dateFrom)return false;if(f.dateTo&&s.day>f.dateTo)return false;}
  if(f.when==='weekend'&&![0,6].includes(new Date(start(s)+10800000).getUTCDay()))return false;
  const h=hm(s.starts);if(f.time==='morning'&&h>=12)return false;if(f.time==='day'&&(h<12||h>=17))return false;if(f.time==='evening'&&h<17)return false;
  if(Number(f.minPay)>0&&payout(s)<Number(f.minPay))return false;return true;}
-function filterSummary(f=filters){const parts=[];const w=f.where||'';if(w)parts.push(w.startsWith('r')?`до ${w.slice(1)} км`:`${w} район`);
+function filterSummary(f=filters){const parts=[];const w=f.where||'';if(w)parts.push(w.startsWith('r')?`до ${w.slice(1)} км`:dLabel(w));
  if(f.when==='range'&&(f.dateFrom||f.dateTo)){const fd=d=>dateFmt.format(Date.parse(`${d}T12:00:00+03:00`));parts.push(f.dateFrom&&f.dateTo?(f.dateFrom===f.dateTo?fd(f.dateFrom):`${fd(f.dateFrom)} – ${fd(f.dateTo)}`):f.dateFrom?`с ${fd(f.dateFrom)}`:`по ${fd(f.dateTo)}`);}
  parts.push({today:'сегодня',tomorrow:'завтра',week:'7 дней',weekend:'выходные'}[f.when]??'');parts.push({morning:'утро',day:'день',evening:'вечер'}[f.time]??'');if(Number(f.minPay)>0)parts.push(`от ${rub(Number(f.minPay))}`);
 return parts.filter(Boolean).join(' · ');}
@@ -729,7 +823,7 @@ function renderFeed(){const q=$('search').value.trim().toLocaleLowerCase('ru');
  const who=persona(), hire=role()==='hire';const found=shifts().filter(s=>!status(s)&&(hire||(!s.people.includes(who)&&s.author!==who))&&passFilters(s)&&(!q||`${s.title} ${s.district} ${s.address??''} ${s.details??''}`.toLocaleLowerCase('ru').includes(q)));
  found.sort((a,b)=>(f.sort==='payout'?payout(b)-payout(a):f.sort==='rate'?b.rate-a.rate:f.sort==='near'?(dist(a)??1e9)-(dist(b)??1e9):(!!b.urgent-!!a.urgent))||start(a)-start(b));tween($('count'),'count',found.length,n=>`${n} ${plural(n,['смена','смены','смен'])}`);renderHero();
  $list.replaceChildren(...(found.length?found.map(s=>card(s,hire?'market':'feed')):[empty('search','Ничего не нашлось','Попробуйте изменить запрос или фильтры',btn('Сбросить фильтры','secondary',resetFilters))]));stagger($list);}
-function renderHero(){if(role()==='hire')return;{const h=Number(new Intl.DateTimeFormat('ru-RU',{hour:'numeric',hourCycle:'h23',timeZone:'Europe/Moscow'}).format(Date.now())), part=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер', name=tg?.initDataUnsafe?.user?.first_name;$('greet').textContent=name?`${part}, ${name}`:`${part} · Петербург`;}const who=persona(), open=shifts().filter(s=>!status(s)&&!s.people.includes(who)&&s.author!==who).sort((a,b)=>start(a)-start(b));
+function renderHero(){if(role()==='hire')return;{const h=Number(new Intl.DateTimeFormat('ru-RU',{hour:'numeric',hourCycle:'h23',timeZone:'Europe/Moscow'}).format(Date.now())), part=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер', name=tg?.initDataUnsafe?.user?.first_name;$('greet').textContent=name?`${part}, ${name}`:`${part} · ${CITY().title}`;}const who=persona(), open=shifts().filter(s=>cityOf(s)===cityId()&&!status(s)&&!s.people.includes(who)&&s.author!==who).sort((a,b)=>start(a)-start(b));
  if(!open.length){$('hero-stats').textContent='Открытых смен сейчас нет, загляните позже';renderPromo();return;}
  const pays=open.map(payout), lo=Math.min(...pays), hi=Math.max(...pays);
  $('hero-stats').textContent=`${open.length} ${plural(open.length,['открытая смена','открытые смены','открытых смен'])} · ${lo===hi?rub(lo):`от ${rub(lo)} до ${rub(hi)}`} за смену`;
@@ -796,7 +890,7 @@ function showSheet(title,body,actions=[],rerender=null){sheet.cancelClosing?.();
 $('sheet-close').onclick=()=>sheet.close();sheet.addEventListener('close',()=>{if(!sheet.open){sheetRefresh=null;dropMaps();syncBack();}});
 function showFilters(focusWhere=false){const f=$('filters-template').content.firstElementChild.cloneNode(true), ws=f.elements.where;
  if(!homePt())for(const o of [...ws.options])if(o.value.startsWith('r')){o.disabled=true;o.textContent+=' · укажите дом в профиле';}
- for(const d of districts)ws.add(new Option(`${d} район`,d));for(const k of Object.keys(NOFILTER))if(f.elements[k])f.elements[k].value=filters[k]??'';
+ for(const d of districts)ws.add(new Option(dLabel(d),d));for(const k of Object.keys(NOFILTER))if(f.elements[k])f.elements[k].value=filters[k]??'';
  const read2=()=>{const v={...NOFILTER,...Object.fromEntries(new FormData(f)),sort:filters.sort};if(v.when!=='range'){v.dateFrom='';v.dateTo='';}return v;}, who=persona(), hire=role()==='hire';
  const upd=()=>{const ff=read2(), n=shifts().filter(s=>!status(s)&&(hire||(!s.people.includes(who)&&s.author!==who))&&passFilters(s,ff)).length;tween(f.querySelector('[data-count]'),'fcount',n,k=>`Подходит ${k} ${plural(k,['смена','смены','смен'])}`);};
  const rng=f.querySelector('.date-range'), df=f.elements.dateFrom, dt=f.elements.dateTo;df.min=dt.min=day();
@@ -812,7 +906,7 @@ function showSort(){const list=el('div','','plans');for(const [v,t] of SORTS){co
  rd.onchange=()=>{filters={...filters,sort:v};sheet.close();if(view!=='feed')go('feed');else renderFeed();};list.append(l);}
  showSheet('Сортировка',[list]);}
 $('sort-open').onclick=showSort;
-$('filter-open').onclick=()=>showFilters();$('location').onclick=()=>showFilters(true);
+$('filter-open').onclick=()=>showFilters();$('location').onclick=showCity;
 function row(glyph,value){const p=el('p','','meta-line');p.append(icon(glyph),document.createTextNode(value));return p;}
 function changeBooking(id,join){const s=get(id), who=persona();if(!s)return;
  if(join&&(status(s)||s.people.includes(who)||s.author===who||role()==='hire')){sheet.close();refresh();toast('Записаться сейчас нельзя');return;}
@@ -826,7 +920,7 @@ function loadLeaflet(){if(window.L)return Promise.resolve(window.L);leafletP??=n
 function dropMaps(){for(const m of maps)try{m.remove();}catch{}maps=[];}
 const accent=()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#6753ff';
 function dot(ll,color){return window.L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:color,fillOpacity:1});}
-function makeMap(box,mini=false){return loadLeaflet().then(L=>{if(!box.isConnected)return null;const m=L.map(box,{zoomControl:!mini,scrollWheelZoom:!mini}).setView(SPB,11);m.attributionControl.setPrefix(false);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);maps.push(m);setTimeout(()=>m.invalidateSize(),80);return m;}).catch(()=>{box.className='map map-fail';box.replaceChildren(el('p','Карта не загрузилась. Проверьте интернет.','micro'));return null;});}
+function makeMap(box,mini=false){return loadLeaflet().then(L=>{if(!box.isConnected)return null;const m=L.map(box,{zoomControl:!mini,scrollWheelZoom:!mini}).setView(CITY().center,11);m.attributionControl.setPrefix(false);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);maps.push(m);setTimeout(()=>m.invalidateSize(),80);return m;}).catch(()=>{box.className='map map-fail';box.replaceChildren(el('p','Карта не загрузилась. Проверьте интернет.','micro'));return null;});}
 function openExternal(url){try{if(tg?.openLink){tg.openLink(url);return;}}catch{}window.open(url,'_blank','noopener');}
 const routeUrl=s=>{const h=homePt();return h?`https://yandex.ru/maps/?rtext=${h.lat},${h.lon}~${s.lat},${s.lon}&rtt=mt`:`https://yandex.ru/maps/?pt=${s.lon},${s.lat}&z=16&l=map`;};
 function locate(cb){const fail=()=>toast('Не удалось определить местоположение. Укажите точку на карте.');
@@ -846,7 +940,7 @@ async function share(s){const url=shareLink(s), text=`${s.title} · ${dateLabel(
  try{await navigator.clipboard.writeText(url);toast('Ссылка на смену скопирована');return;}catch{}
  try{await navigator.share({title:s.title,text,url});}catch{toast('Не получилось поделиться');}}
 function showJob(id,mode){const s=get(id);if(!s){sheet.close();return;}const who=persona(), minePost=s.author===who, booked=s.people.includes(who), closed=status(s), done=booked&&!s.withdrawn&&end(s)<=Date.now();
- const pay=ticket(s,`${dateLabel(s)} · время СПб`,'div',false);
+ const pay=ticket(s,`${dateLabel(s)} · время мск`,'div',false);
  const remaining=s.capacity-s.people.length, body=[pay,row('people',done?'Вы отработали эту смену':closed||`Осталось мест: ${remaining} из ${s.capacity}`)];
  if(paydayText(s)){const t=paydayText(s);body.push(row('cash',`Выплата: ${/^[А-ЯЁA-Z][а-яёa-z]/.test(t)?t[0].toLocaleLowerCase('ru')+t.slice(1):t}`));}
  if(s.urgent&&!closed)body.push(row('bolt','Срочный набор'));
@@ -854,7 +948,7 @@ function showJob(id,mode){const s=get(id);if(!s){sheet.close();return;}const who
  if(hasPt){const d=dist(s), line=el('div','','route-row');line.append(el('span',d!=null?`≈ ${kmText(d)} по прямой · ~${tripMin(d)} мин в пути`:'Укажите в профиле, откуда едете, и тут будет расстояние','micro'),btn('Маршрут','secondary small',()=>openExternal(routeUrl(s))));body.push(mapBox,line);}
  if(s.details)body.push(el('p',s.details,'detail-copy'));const actions=[];
  if(minePost){
-   body.push(el('h3','Размещение'),el('p',`Демо оплачено: ${rub(s.price)}. Срок до ${stamp.format(s.expires)} по СПб.${s.urgent?' Срочно, первой в ленте.':''}`, 'micro'));
+   body.push(el('h3','Размещение'),el('p',`Демо оплачено: ${rub(s.price)}. Срок до ${stamp.format(s.expires)} мск.${s.urgent?' Срочно, первой в ленте.':''}`, 'micro'));
    if(s.contact)body.push(el('p',`Контакт для исполнителей: @${s.contact}`,'micro'));
    body.push(el('h3',`Записались: ${s.people.length} из ${s.capacity}`));
    if(s.people.length){const list=el('div','','people-list');for(const p of s.people){const line=el('div','','person');line.append(el('span',people[p]??p),btn('Написать','secondary small',()=>openChat('','исполнителем')));list.append(line);}body.push(list);}
@@ -879,17 +973,25 @@ function openFromLink(){let id='';try{id=decodeURIComponent(tg?.initDataUnsafe?.
  const s=get(id);if(!s){toast('Смена не найдена или уже удалена');return;}showJob(id,s.author===persona()?'posts':role()==='hire'?'market':'feed');}
 window.addEventListener('hashchange',openFromLink);
 const fields=['title','district','day','starts','ends','rate','payday','capacity','details','address','lat','lon','contact'];
-for(const d of districts)form.elements.district.add(new Option(d,d));
+fillDistricts();
 for(const p of plans){const label=el('label','','plan'), radio=el('input'), info=el('span');radio.type='radio';radio.name='plan';radio.value=p.id;radio.defaultChecked=p.id==='day';info.append(el('b',p.title),el('small',p.note));label.append(radio,info,el('strong',rub(p.price)));$('plans').append(label);}
 function resetMin(){form.elements.day.min=day();}
 const chosen=()=>plans.find(p=>p.id===form.elements.plan.value)??plans[0];
 function draft(){return {...Object.fromEntries([...fields,'plan'].map(k=>[k,form.elements[k].value])),boost:form.elements.boost.checked};}
-function shiftData(){const {plan,boost,...s}=draft();return {...s,title:s.title.trim(),details:s.details.trim(),contact:s.contact.trim().replace(/^@/,''),payday:s.payday.trim(),address:s.address.trim(),lat:s.lat?Number(s.lat):undefined,lon:s.lon?Number(s.lon):undefined,rate:Number(s.rate),capacity:Number(s.capacity)};}
+function shiftData(){const {plan,boost,...s}=draft();return {...s,city:cityId(),title:s.title.trim(),details:s.details.trim(),contact:s.contact.trim().replace(/^@/,''),payday:s.payday.trim(),address:s.address.trim(),lat:s.lat?Number(s.lat):undefined,lon:s.lon?Number(s.lon):undefined,rate:Number(s.rate),capacity:Number(s.capacity)};}
 const total=()=>chosen().price+(form.elements.boost.checked?BOOST:0);
 let pinSource='', pinAddr='';
 function syncPin(){const on=!!form.elements.lat.value;$('pin-note').textContent=!on?'Выберите адрес из подсказок, точка поставится сама':pinSource==='address'?'Точка поставлена по адресу':pinSource==='guess'?'Точка поставлена по адресу, проверьте на карте':'Точка на карте выбрана';$('pin-set').textContent=on?'Поправить':'На карте';}
 // Подсказки адреса: Photon (геокодер на данных OpenStreetMap), без ключа. Для прода: свой Photon, DaData или Яндекс Геосаджест.
-const GEO_BOX='29.40,59.60,30.80,60.25';
+const normRu=t=>String(t||'').toLocaleLowerCase('ru').replace(/ё/g,'е');
+const hasWord=(hay,w)=>{const n=normRu(w), edge=c=>!c||!/[а-яa-z-]/.test(c);for(let i=hay.indexOf(n);i>=0;i=hay.indexOf(n,i+1))if(edge(hay[i-1])&&edge(hay[i+n.length]))return true;return false;};
+function mskOkrug(p={}){const hay=normRu([p.county,p.district,p.city_district,p.suburb,p.locality,p.city,p.state].filter(Boolean).join(' | '));if(!hay)return '';
+ for(const [ab,full] of [...MSK_OKRUGS].sort((a,b)=>b[1].length-a[1].length))if(hay.includes(`${normRu(full)} административный округ`)||hasWord(hay,ab))return ab;
+ for(const [ab,list] of Object.entries(MSK_RAIONS))for(const r of list.split('|'))if(hasWord(hay,r))return ab;return '';}
+// район по точке и ответу геокодера: в СПб по своим границам районов, в Москве по названию округа/района
+function detectDistrict(lat,lon,p={},c=cityId()){return c==='spb'?(districtAt(lat,lon)||matchDistrict(p)):mskOkrug(p);}
+async function reverseDistrict(lat,lon){if(cityId()==='spb')return districtAt(lat,lon);
+ try{const r=await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&limit=1`);if(!r.ok)return '';const j=await r.json();return mskOkrug(j.features?.[0]?.properties);}catch{return '';}}
 // Упрощённые границы районов СПб из OpenStreetMap (точность ~300 м у границ). Формат: lon*1000-29000,lat*1000-59000
 const DISTRICT_SHAPES=Object.fromEntries(Object.entries({"Адмиралтейский":["1250,901 1282,904 1297,902 1295,896 1319,896 1318,909 1343,917 1308,941 1273,929"],"Василеостровский":["1178,944 1194,931 1226,929 1232,933 1231,927 1261,917 1277,932 1317,946 1213,964 1189,960 1183,953 1195,951 1190,944"],"Выборгский":["1071,1096 1119,1070 1133,1073 1136,1060 1126,1056 1136,1058 1134,1049 1193,1064 1214,1061 1223,1051 1274,1069 1295,1051 1329,994 1331,983 1322,979 1339,955 1350,952 1354,960 1344,978 1368,978 1347,990 1364,996 1370,1007 1365,1034 1387,1059 1368,1090 1292,1094 1276,1103 1271,1116 1259,1126 1219,1115 1178,1119 1173,1113 1139,1120 1134,1112 1114,1115 1107,1111 1110,1107 1089,1108"],"Калининский":["1344,977 1354,960 1350,952 1407,959 1413,972 1442,1000 1436,1016 1438,1041 1387,1059 1365,1034 1370,1007 1364,996 1347,990 1368,978"],"Кировский":["1162,874 1181,867 1239,864 1184,823 1227,825 1269,835 1285,845 1292,853 1300,894 1295,903 1250,901 1261,917 1214,916 1207,909 1216,904 1193,889 1169,888 1172,884"],"Колпинский":["1439,828 1462,811 1456,810 1458,803 1522,781 1513,777 1509,758 1524,753 1523,748 1557,750 1556,737 1569,731 1630,736 1648,721 1683,725 1680,730 1703,745 1757,744 1749,751 1759,755 1744,756 1737,760 1740,765 1727,771 1735,779 1630,794 1573,822 1554,821 1549,813 1520,824 1508,813 1512,808 1475,834"],"Красногвардейский":["1394,929 1409,915 1448,937 1501,934 1513,971 1543,978 1553,969 1566,971 1552,981 1528,982 1538,988 1535,993 1508,987 1500,1000 1504,1007 1488,1010 1489,1023 1468,1023 1462,1029 1468,1034 1442,1041 1436,1016 1442,1000 1400,955 1403,949"],"Красносельский":["1035,718 1081,716 1101,699 1116,699 1113,694 1133,695 1138,700 1133,707 1115,712 1105,729 1120,746 1117,762 1142,761 1153,772 1146,774 1159,788 1163,796 1154,797 1159,801 1180,791 1211,798 1200,804 1218,802 1224,812 1240,813 1269,835 1184,823 1239,864 1156,872 1117,859 1099,864 1101,853 1091,853 1092,836 1070,838 1075,815 1105,817 1128,809 1105,803 1098,784 1085,776 1043,764 1061,762 1072,756 1064,750 1076,748 1055,735 1046,720"],"Кронштадтский":["634,1032 676,1023 699,1000 690,994 695,994 693,990 687,991 673,937 690,981 713,1006 739,1000 734,995 740,993 737,991 750,993 753,983 775,979 784,970 793,973 785,978 793,978 791,984 804,985 776,1003 749,1011 767,1021 950,1036 791,1022 745,1022 757,1031 726,1019"],"Курортный":["426,1191 470,1184 438,1176 450,1171 526,1183 541,1195 598,1197 773,1180 910,1151 928,1143 946,1107 939,1095 919,1089 932,1088 933,1077 948,1071 937,1069 963,1057 939,1065 939,1050 944,1045 954,1039 976,1044 980,1036 1011,1020 1072,1003 1080,1005 1079,1027 1146,1036 1131,1051 1136,1058 1126,1056 1136,1060 1133,1073 1119,1070 1071,1096 1089,1108 1110,1107 1107,1111 1114,1115 1134,1112 1139,1120 1173,1113 1178,1119 1195,1117 1189,1118 1193,1128 1172,1129 1176,1136 1162,1130 1060,1136 1018,1144 1021,1152 1007,1165 999,1161 981,1173 893,1189 893,1195 849,1197 802,1221 777,1226 758,1243 712,1241 720,1226 695,1235 709,1240 707,1244 678,1237 644,1242 637,1234 601,1234 579,1220 551,1225 537,1221 521,1226 521,1234 497,1221 490,1225"],"Московский":["1199,802 1284,788 1259,763 1310,744 1339,770 1326,777 1325,804 1382,819 1333,913 1318,909 1319,896 1298,896 1292,853 1282,843 1240,813 1224,812 1218,802"],"Невский":["1363,914 1512,808 1508,813 1520,824 1549,813 1552,820 1567,824 1560,836 1533,834 1492,849 1494,858 1520,863 1495,892 1506,936 1450,937 1422,919"],"Петроградский":["1210,972 1294,947 1345,952 1328,975 1300,983 1237,981"],"Петродворцовый":["648,930 660,927 659,915 722,902 727,894 714,887 716,874 725,871 771,872 800,859 823,869 838,868 868,854 874,859 881,844 896,855 945,845 937,831 944,829 1044,837 1039,822 1075,815 1070,838 1092,836 1091,853 1101,853 1099,864 1026,861 952,888 922,886 838,901 788,918 782,915 779,922 772,919 779,931 671,938"],"Приморский":["955,1038 964,1036 968,1026 962,1025 959,1033 964,1033 958,1033 963,1019 968,1018 963,1010 1004,1002 1013,997 1011,993 1020,993 1014,1000 1019,994 1054,998 1166,983 1163,986 1184,990 1204,979 1331,983 1295,1051 1274,1069 1223,1051 1214,1061 1193,1064 1134,1049 1146,1035 1079,1027 1075,1003 1042,1007 1046,1011 1011,1020 980,1036 976,1044"],"Пушкинский":["1218,673 1250,671 1239,662 1262,649 1243,639 1254,634 1307,662 1352,658 1386,648 1409,649 1424,663 1436,663 1468,639 1481,638 1506,646 1502,669 1489,670 1489,678 1477,681 1488,689 1521,691 1531,707 1564,705 1576,730 1556,737 1557,750 1523,748 1524,753 1509,758 1513,777 1522,781 1458,803 1456,810 1462,811 1441,829 1326,805 1326,777 1338,768 1310,744 1301,747 1292,736 1280,739 1284,729 1271,721 1280,719 1236,693 1232,689 1237,686"],"Фрунзенский":["1333,913 1383,817 1475,834 1363,914"],"Центральный":["1308,941 1340,916 1402,921 1394,929 1403,952 1395,957 1345,952"]}).map(([k,rings])=>[k,rings.map(r=>r.split(' ').map(pt=>{const [x,y]=pt.split(',').map(Number);return [(x+29000)/1000,(y+59000)/1000];}))]));
 function inRing(x,y,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;}
@@ -900,16 +1002,16 @@ const normAddr=q=>q.replace(/(\d+)\s*(?:к|корп|корпус)\.?\s*(\d+)/gi,
 const addrIn=form.elements.address, sugBox=$('addr-suggest');
 let sugTimer=0, sugCtl=null, sugItems=[], sugQuery='';
 function closeSug(){sugBox.hidden=true;sugBox.replaceChildren();}
-function matchDistrict(p){const hay=[p.district,p.county,p.locality,p.city,p.state].filter(Boolean).join(' ');return districts.find(d=>hay.includes(d))||'';}
+function matchDistrict(p){const hay=[p.district,p.county,p.locality,p.city,p.state].filter(Boolean).join(' ');return SPB_DISTRICTS.find(d=>hay.includes(d))||'';}
 function sugParse(f){const p=f.properties||{}, c=f.geometry?.coordinates||[], lat=+Number(c[1]).toFixed(6), lon=+Number(c[0]).toFixed(6);const main=p.street?`${p.street}${p.housenumber?', '+p.housenumber:''}`:(p.name||'');
- const district=districtAt(lat,lon)||matchDistrict(p), extra=[district?`${district} район`:'',p.district&&!p.district.includes(district||'@')?p.district:'',p.city&&p.city!=='Санкт-Петербург'?p.city:''].filter(Boolean).join(' · ');
+ const district=detectDistrict(lat,lon,p), extra=[dLabel(district),p.district&&!p.district.includes(district||'@')?p.district:'',p.city&&p.city!==CITY().name?p.city:''].filter(Boolean).join(' · ');
  return {main,extra,lat,lon,district};}
-async function fetchSug(q){sugCtl?.abort();sugCtl=new AbortController();const res=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&bbox=${GEO_BOX}&lat=59.94&lon=30.31`,{signal:sugCtl.signal});if(!res.ok)throw new Error(`геокодер ответил ${res.status}`);const data=await res.json();
+async function fetchSug(q){sugCtl?.abort();sugCtl=new AbortController();const res=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&bbox=${CITY().box}&lat=${CITY().center[0]}&lon=${CITY().center[1]}`,{signal:sugCtl.signal});if(!res.ok)throw new Error(`геокодер ответил ${res.status}`);const data=await res.json();
  const seen=new Set();return (data.features||[]).map(sugParse).filter(x=>x.main&&Number.isFinite(x.lat)&&!seen.has(x.main)&&seen.add(x.main));}
-function pickSug(it,keepText=false){if(!keepText)addrIn.value=it.main;form.elements.lat.value=it.lat;form.elements.lon.value=it.lon;pinSource=keepText?'guess':'address';pinAddr=addrIn.value.trim();if(it.district)form.elements.district.value=it.district;closeSug();syncPin();form.dispatchEvent(new Event('input'));}
+function pickSug(it,keepText=false){if(!keepText)addrIn.value=it.main;form.elements.lat.value=it.lat;form.elements.lon.value=it.lon;pinSource=keepText?'guess':'address';pinAddr=addrIn.value.trim();setDistrict(it.district||detectDistrict(it.lat,it.lon),'auto');closeSug();syncPin();form.dispatchEvent(new Event('input'));}
 function renderSug(){if(!sugItems.length||document.activeElement!==addrIn){closeSug();return;}
  sugBox.replaceChildren(...sugItems.map(it=>{const b=el('button','','sug-item');b.type='button';b.setAttribute('role','option');b.append(el('b',it.main));if(it.extra)b.append(el('small',it.extra));b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>pickSug(it));return b;}),el('span','Подсказки: Photon · © OpenStreetMap','sug-foot'));sugBox.hidden=false;}
-addrIn.addEventListener('input',()=>{clearTimeout(sugTimer);const q=addrIn.value.trim();if(q.length<3){sugItems=[];closeSug();return;}
+addrIn.addEventListener('input',()=>{clearTimeout(sugTimer);const q=addrIn.value.trim();if(districtSrc==='auto'&&q!==pinAddr)setDistrict('','auto');if(q.length<3){sugItems=[];closeSug();return;}
  sugTimer=setTimeout(async()=>{try{let items=await fetchSug(normAddr(q));
   // «30к2», «30 корп 2», «30 лит А»: если по полному номеру пусто, ищем без корпуса/литеры
   const short=q.replace(/(\d+)\s*(к|корп|корпус|лит|литера|стр|строение)\.?\s*\S+$/i,'$1');if(!items.length&&short!==q)items=await fetchSug(normAddr(short));sugQuery=q;sugItems=items;renderSug();}catch(e){if(e.name!=='AbortError'){sugItems=[];closeSug();}}},350);});
@@ -918,7 +1020,7 @@ addrIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!sugBox.hidden&&sugIte
 sugBox.addEventListener('keydown',e=>{const items=[...sugBox.querySelectorAll('.sug-item')], i=items.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();items[i+1]?.focus();}else if(e.key==='ArrowUp'){e.preventDefault();(items[i-1]??addrIn).focus();}else if(e.key==='Escape'){closeSug();addrIn.focus();}});
 // Ушёл из поля, не выбрав подсказку: ставим точку по первой, а текст оставляем как ввёл человек
 addrIn.addEventListener('blur',()=>setTimeout(()=>{if(sugBox.contains(document.activeElement))return;closeSug();const q=addrIn.value.trim();if(q&&q!==pinAddr&&sugQuery===q&&sugItems[0])pickSug(sugItems[0],true);},150));
-$('pin-set').onclick=()=>pickPoint('Где будет смена',{lat:Number(form.elements.lat.value||NaN),lon:Number(form.elements.lon.value||NaN)},p=>{form.elements.lat.value=p.lat;form.elements.lon.value=p.lon;pinSource='map';const dd=districtAt(p.lat,p.lon);if(dd)form.elements.district.value=dd;pinAddr=addrIn.value.trim();syncPin();form.dispatchEvent(new Event('input'));});
+$('pin-set').onclick=()=>pickPoint('Где будет смена',{lat:Number(form.elements.lat.value||NaN),lon:Number(form.elements.lon.value||NaN)},p=>{form.elements.lat.value=p.lat;form.elements.lon.value=p.lon;pinSource='map';pinAddr=addrIn.value.trim();syncPin();setDistrict(cityId()==='spb'?districtAt(p.lat,p.lon):'','auto');form.dispatchEvent(new Event('input'));if(cityId()!=='spb'){$('district-text').textContent='Определяем район…';reverseDistrict(p.lat,p.lon).then(dd=>{if(form.elements.lat.value==String(p.lat)){setDistrict(dd,'auto');form.dispatchEvent(new Event('input'));}});}});
 function refreshEstimate(){const s=shiftData(), e=$('estimate');e.hidden=!(s.rate>0&&s.rate<=100000&&end(s)>start(s));e.textContent=e.hidden?'':`Исполнитель получит ${rub(payout(s))} за смену`;}
 function setError(note=''){$('form-error').hidden=!note;$('form-error').textContent=note;}
 function renderOrder(){const s=shiftData(), p=chosen();$('create-summary').replaceChildren(el('strong',s.title),el('p',`${dateLabel(s)} · ${times(s)} · ${s.address?s.address+', ':''}${s.district}`),el('p',`Исполнителю: ${rub(payout(s))} за смену · выплата: ${paydayText(s)}`));const before=start(s)<Date.now()+p.days*DAY;
@@ -928,7 +1030,7 @@ function renderOrder(){const s=shiftData(), p=chosen();$('create-summary').repla
 function setStep(next,focus=false){step=next;setError();$('step-one').hidden=step!==1;$('step-two').hidden=step!==2;$('create-back').hidden=step===1;
  $('step-label').textContent=step===1?'Шаг 1 из 2 · О смене':'Шаг 2 из 2 · Тариф';[...$('progress').children].forEach((s,i)=>s.classList.toggle('on',i<step));
  $('create-next').textContent='Выбрать тариф';if(step===2)renderOrder();syncAgree();syncBack();if(focus){window.scrollTo(0,0);$('create').querySelector('h1').focus({preventScroll:true});}}
-function initForm(){form.reset();resetMin();form.elements.day.value=day(1);const savedDraft=state.draft??{};for(const k of fields)if(typeof savedDraft[k]==='string')form.elements[k].value=savedDraft[k];if(plans.some(p=>p.id===savedDraft.plan))form.elements.plan.value=savedDraft.plan;form.elements.boost.checked=savedDraft.boost===true;pinSource='';pinAddr=form.elements.lat.value?form.elements.address.value.trim():'';closeSug();syncPin();if(!form.elements.contact.value&&tg?.initDataUnsafe?.user?.username)form.elements.contact.value='@'+tg.initDataUnsafe.user.username;refreshEstimate();setStep(1);}
+function initForm(){form.reset();resetMin();form.elements.day.value=day(1);const savedDraft=state.draft??{};for(const k of fields)if(typeof savedDraft[k]==='string')form.elements[k].value=savedDraft[k];if(plans.some(p=>p.id===savedDraft.plan))form.elements.plan.value=savedDraft.plan;form.elements.boost.checked=savedDraft.boost===true;pinSource='';pinAddr=form.elements.lat.value?form.elements.address.value.trim():'';closeSug();syncPin();districtSrc=form.elements.district.value?'auto':'';$('district-manual').hidden=true;syncDistrict();if(!form.elements.contact.value&&tg?.initDataUnsafe?.user?.username)form.elements.contact.value='@'+tg.initDataUnsafe.user.username;refreshEstimate();setStep(1);}
 form.addEventListener('input',e=>{e.target.removeAttribute?.('aria-invalid');store({...state,draft:draft()});setError();refreshEstimate();if(step===2)renderOrder();});
 $('create-back').onclick=()=>setStep(1,true);
 function fieldError(name,e){const v=e.validity, label=e.closest('label')?.firstChild?.textContent?.trim()||'поле';
@@ -938,7 +1040,9 @@ function fieldError(name,e){const v=e.validity, label=e.closest('label')?.firstC
  if(v.rangeUnderflow||v.rangeOverflow)return `Поле «${label}»: значение вне допустимого диапазона.`;
  if(v.tooShort)return `Поле «${label}»: слишком коротко.`;
  return `Проверьте поле «${label}».`;}
-function validate(){resetMin();for(const field of fields){const e=form.elements[field];if(!e.checkValidity()){if(step!==1)setStep(1);const msg=fieldError(field,e);setError(msg);toast(msg);e.setAttribute('aria-invalid','true');e.scrollIntoView({block:'center'});e.focus({preventScroll:true});return null;}}
+function validate(){resetMin();for(const field of fields){if(field==='district')continue;const e=form.elements[field];if(!e.checkValidity()){if(step!==1)setStep(1);const msg=fieldError(field,e);setError(msg);toast(msg);e.setAttribute('aria-invalid','true');e.scrollIntoView({block:'center'});e.focus({preventScroll:true});return null;}}
+ if(!form.elements.district.value){const lat=Number(form.elements.lat.value), lon=Number(form.elements.lon.value);if(form.elements.lat.value)setDistrict(detectDistrict(lat,lon),'auto');}
+ if(!form.elements.district.value){if(step!==1)setStep(1);showManualDistrict();const msg=form.elements.lat.value?'Не получилось определить район по адресу. Выберите его в списке.':'Выберите адрес из подсказок или поставьте точку на карте, тогда район определится сам.';setError(msg);toast(msg);(form.elements.lat.value?form.elements.district:addrIn).focus();return null;}
  const s=shiftData();if(s.title.length<2){if(step!==1)setStep(1);setError('Введите название смены.');form.elements.title.focus();return null;}
  if(!(start(s)>Date.now()&&end(s)>start(s))){if(step!==1)setStep(1);setError('Выберите время в будущем. Смена должна закончиться в день начала.');form.elements.starts.focus();return null;}return s;}
 form.noValidate=true;
@@ -1091,12 +1195,12 @@ const DAYS={any:'Любые дни',weekdays:'Будни',weekends:'Выходн
 const subOf=(who=persona())=>state.subs?.[who]??{plan:'free',filters:[]};
 const isPlus=(who=persona())=>{const s=subOf(who);return s.plan==='trial'?s.trialUntil>Date.now():s.plan==='plus';};
 function saveSub(next,who=persona()){return store({...state,subs:{...(state.subs??{}),[who]:next}});}
-function matchFilter(s,f){if(f.district&&s.district!==f.district)return false;
+function matchFilter(s,f){if(cityOf(s)!==(f.city||'spb'))return false;if(f.district&&s.district!==f.district)return false;
  if(f.radius){const d=dist(s);if(d==null||d>f.radius)return false;}
  const [,a,b]=TIMES[f.time??'any'];const h=hm(s.starts);if(h<a||h>=b)return false;
  const wd=new Date(start(s)+10800000).getUTCDay();if(f.days==='weekdays'&&(wd===0||wd===6))return false;if(f.days==='weekends'&&wd>0&&wd<6)return false;
  if(f.minPay&&payout(s)<f.minPay)return false;return true;}
-function filterText(f){return [f.radius?`до ${f.radius} км от дома`:f.district?`${f.district} район`:'весь город',f.time&&f.time!=='any'?TIMES[f.time][0].toLocaleLowerCase('ru'):'',f.days&&f.days!=='any'?DAYS[f.days].toLocaleLowerCase('ru'):'',f.minPay?`от ${rub(f.minPay)}`:''].filter(Boolean).join(' · ')||'Все смены';}
+function filterText(f){return [f.radius?`до ${f.radius} км от дома`:f.district?dLabel(f.district):'весь город',f.time&&f.time!=='any'?TIMES[f.time][0].toLocaleLowerCase('ru'):'',f.days&&f.days!=='any'?DAYS[f.days].toLocaleLowerCase('ru'):'',f.minPay?`от ${rub(f.minPay)}`:''].filter(Boolean).join(' · ')||'Все смены';}
 const openFor=who=>shifts().filter(s=>!status(s)&&!s.people.includes(who)&&s.author!==who);
 function syncAlerts(){const s=subOf(), plus=isPlus();$('plus-badge').hidden=!plus;
  $('alerts-note').textContent=plus?`Смена+ · ${s.plan==='trial'?`бесплатно до ${dateFmt.format(s.trialUntil)}`:'активна'} · фильтров: ${s.filters.length}`:s.filters.length?`Сводка раз в день · фильтр: ${filterText(s.filters[0])}`:'Настройте, какие смены присылать';}
@@ -1117,10 +1221,10 @@ function showAlerts(){const sub=subOf(), plus=isPlus(), body=[], open=openFor(pe
  if(sample){const pv=el('div','','tg-preview'), bub=el('div','','tg-bubble'), d=dist(sample);bub.append(el('b','смена · бот'),document.createTextNode(`Новая смена под ваш фильтр: ${sample.title} · ${dateLabel(sample).toLocaleLowerCase('ru')} ${times(sample)} · ${sample.district}${d!=null?`, ${kmText(d)}`:''} · ${rub(payout(sample))}`),el('time',plus?'сразу после публикации':'в 20:00, в сводке'));
   pv.append(bub,el('div','Открыть смену','tg-btn'));body.push(el('p','Так выглядит уведомление','section-label'),pv);}
  showSheet('Уведомления о сменах',body,[btn(full?(plus?`Максимум ${PLUS_FILTERS} фильтров`:'Больше фильтров в Смена+'):'Добавить фильтр',full?'secondary':'primary',()=>{if(full){if(!plus)toast('Подключите Смена+, чтобы добавить до 5 фильтров');return;}editFilter();})],()=>showAlerts());}
-function editFilter(){const f={id:`f-${Date.now()}`,cats:[],district:'',radius:0,time:'any',days:'any',minPay:0}, form2=el('div','','filter-form'), note=el('p','','match-note');
+function editFilter(){const f={id:`f-${Date.now()}`,city:cityId(),cats:[],district:'',radius:0,time:'any',days:'any',minPay:0}, form2=el('div','','filter-form'), note=el('p','','match-note');
  const upd=()=>{const n=openFor(persona()).filter(s=>matchFilter(s,f)).length;note.textContent=`Сейчас под этот фильтр подходит ${n} ${plural(n,['смена','смены','смен'])}`;};
  const sel=(label,opts,onch)=>{const l=el('label',label), s=el('select');for(const [v,t] of opts)s.add(new Option(t,v));s.onchange=()=>{onch(s.value);upd();};l.append(s);return l;};
- const where=[['','Весь город'],...(homePt()?[['r3','До 3 км от дома'],['r5','До 5 км от дома'],['r10','До 10 км от дома']]:[]),...districts.map(d=>[d,`${d} район`])];
+ const where=[['','Весь город'],...(homePt()?[['r3','До 3 км от дома'],['r5','До 5 км от дома'],['r10','До 10 км от дома']]:[]),...districts.map(d=>[d,dLabel(d)])];
  const pay=el('label','Минимум за смену, ₽'), pin=el('input');pin.type='number';pin.min='0';pin.step='500';pin.inputMode='numeric';pin.placeholder='Например, 3000';pin.oninput=()=>{f.minPay=Number(pin.value)||0;upd();};pay.append(pin);
  form2.append(sel('Где',where,v=>{f.radius=v.startsWith('r')?Number(v.slice(1)):0;f.district=v.startsWith('r')?'':v;}),sel('Время',Object.entries(TIMES).map(([k,v])=>[k,v[0]]),v=>{f.time=v;}),sel('Дни',Object.entries(DAYS),v=>{f.days=v;}),pay,note);upd();
  showSheet('Новый фильтр',[form2,...(homePt()?[]:[el('p','Укажите в профиле, откуда едете, и появится фильтр по расстоянию','micro')])],[btn('Назад','secondary',showAlerts),btn('Сохранить','primary',()=>{const sub=subOf(), ok=saveSub({...sub,filters:[...sub.filters,f]});tap();syncAlerts();showAlerts();toast('Фильтр сохранён',ok);})]);}
@@ -1128,7 +1232,7 @@ $('alerts').onclick=showAlerts;
 function notifyCount(post){return Object.keys(people).filter(w=>w!==post.author&&isPlus(w)&&subOf(w).filters.some(f=>matchFilter(post,f))).length;}
 
 $('reset-demo').onclick=()=>showSheet('Сбросить данные?',[el('p','Удалятся ваши объявления, записи, закладки, черновик и настройки в этом браузере.')],[btn('Отмена','secondary',()=>sheet.close()),btn('Сбросить','primary',()=>{try{localStorage.removeItem(key);}catch{}location.reload();})]);
-function back(){if(sheet.open)sheet.close();else if(!$('onboarding').hidden){if(!$('ob-step2').hidden){$('ob-step2').hidden=true;$('ob-step1').hidden=false;syncBack();}}else if(view==='create'&&step===2)setStep(1,true);else if(view!==home())go(home());}
+function back(){if(window.pkClose&&document.querySelector('dialog.picker[open]')){pkClose();return;}if(sheet.open)sheet.close();else if(!$('onboarding').hidden){if(!$('ob-step2').hidden){$('ob-step2').hidden=true;$('ob-step1').hidden=false;syncBack();}}else if(view==='create'&&step===2)setStep(1,true);else if(view!==home())go(home());}
 function syncBack(){try{const ob=!$('onboarding').hidden;if(sheet.open||(ob?!$('ob-step2').hidden:view!==home()))tg?.BackButton?.show();else tg?.BackButton?.hide();}catch{}}
 function applyInsets(){for(const edge of ['top','bottom']){const px=(tg?.safeAreaInset?.[edge]??0)+(tg?.contentSafeAreaInset?.[edge]??0);document.documentElement.style.setProperty(`--tg-safe-${edge}`,`${px}px`);}}
 function connect(){const app=window.Telegram?.WebApp;if(!app?.initData)return;tg=app;try{tg.ready();tg.expand();tg.BackButton?.onClick(back);tg.onEvent('themeChanged',applyTheme);tg.onEvent('safeAreaChanged',applyInsets);tg.onEvent('contentSafeAreaChanged',applyInsets);}catch{}applyTheme();applyProfile();applyInsets();syncBack();const u=tg.initDataUnsafe?.user?.username;if(u&&!form.elements.contact.value)form.elements.contact.value='@'+u;openFromLink();}
@@ -1136,6 +1240,33 @@ if(location.protocol==='https:'){const sdk=document.createElement('script');sdk.
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null){state=read();applyProfile();applyTheme();applyMode();if(document.querySelector(`.tabbar [data-tab=${view}]`)?.hidden)go(home(),false);else refresh();}});
 window.addEventListener('focus',()=>{if(!sheet.open)refresh();});
 setInterval(()=>{if(!sheet.open&&!document.activeElement?.closest('.list'))refresh();},30000);
+
+/* ===== города и район по адресу ===== */
+let districtSrc='';
+function fillDistricts(){const sel=form.elements.district, keep=sel.value;sel.replaceChildren(new Option('Выберите',''));for(const d of districts)sel.add(new Option(dLabel(d),d));sel.value=districts.includes(keep)?keep:'';}
+function syncDistrict(){const v=form.elements.district.value, manual=!$('district-manual').hidden;
+ $('district-auto').hidden=manual;$('district-edit').hidden=!v;
+ $('district-text').textContent=v?`${dLabel(v)} · ${districtSrc==='manual'?'выбран вручную':'определён по адресу'}`:form.elements.lat.value?'Район не определился, выберите вручную':'Район определится по адресу';
+ $('district-auto').classList.toggle('is-set',!!v);}
+function setDistrict(v,src){const sel=form.elements.district;sel.value=districts.includes(v)?v:'';districtSrc=sel.value?src:(src==='manual'?'manual':'');if(sel.value){sel.removeAttribute('aria-invalid');if(src==='auto')$('district-manual').hidden=true;}syncDistrict();}
+function showManualDistrict(){$('district-manual').hidden=false;syncDistrict();}
+$('district-edit').onclick=()=>{showManualDistrict();form.elements.district.focus();};
+form.elements.district.addEventListener('change',()=>{districtSrc='manual';syncDistrict();});
+function applyCity(){const c=CITY();districts=c.districts;
+ document.querySelector('#location .loc-full').textContent=c.name;document.querySelector('#location .loc-short').textContent=c.short;
+ $('location').setAttribute('aria-label',`${c.name}. Сменить город`);
+ for(const b of $('ob-city').children)b.setAttribute('aria-pressed',String(b.dataset.city===c.id));
+ if(filters.where&&!filters.where.startsWith('r')&&!districts.includes(filters.where))filters.where='';
+ form.elements.address.placeholder=`Начните вводить: ${c.id==='msk'?'Тверская 7':'Комендантский 17'}`;fillDistricts();syncDistrict();}
+function setCity(id,silent=false){if(!CITIES[id]||id===cityId()){applyCity();return;}
+ const d=state.draft??{};store({...state,city:id,draft:{...d,district:'',address:'',lat:'',lon:''}});
+ if(view==='create'){if(step===2)setStep(1);form.elements.address.value='';form.elements.lat.value='';form.elements.lon.value='';pinSource='';pinAddr='';syncPin();}
+ form.elements.district.value='';districtSrc='';$('district-manual').hidden=true;applyCity();refresh();
+ if(!silent){tap();toast(`Город: ${CITY().name}`);}}
+function showCity(){pickList('Город',[...Object.values(CITIES).map(c=>({value:c.id,label:c.name})),...['Казань','Екатеринбург','Новосибирск'].map(n=>({value:n,label:n,hint:'скоро',disabled:true}))],cityId(),v=>{setCity(v);pkClose();});}
+for(const b of $('ob-city').children)b.onclick=()=>setCity(b.dataset.city,true);
+applyCity();
+
 /* ===== свет и жизнь ===== */
 function emptyArt(glyph){const w=el('span','','empty-art'), t=el('span','','ea-tile');t.append(icon(glyph));
  w.append(el('span','','ea-halo'),t,el('span','','ea-spark s1'),el('span','','ea-spark s2'),el('span','','ea-spark s3'));w.setAttribute('aria-hidden','true');return w;}
@@ -1185,6 +1316,99 @@ requestAnimationFrame(()=>{if(state.onboarded&&!location.hash.startsWith('#shift
   setTimeout(()=>{j?.classList.remove('pressed');if(!m.isConnected)return;passing=true;try{m.click();}finally{passing=false;}},130);},true);
 }
 
+/* ===== свои пикеры вместо системных окон: списки, дата, время ===== */
+// Системные select / date / time на телефонах выглядят по-разному и часто страшно. Прячем их и ставим кнопку,
+// которая открывает нашу шторку. Значение по-прежнему живёт в исходном поле: формы и валидация не меняются.
+const pk=document.createElement('dialog');pk.className='picker';pk.setAttribute('aria-labelledby','pk-title');
+pk.innerHTML='<div class="sheet-top pk-top"><div class="sheet-grab"></div><div class="sheet-heading"><h2 id="pk-title"></h2><button type="button" class="icon-btn pk-x" aria-label="Закрыть"></button></div></div><div class="pk-body"></div><div class="pk-foot" hidden></div>';
+document.body.append(pk);pk.querySelector('.pk-x').append(icon('close'));
+const pkBody=pk.querySelector('.pk-body'), pkFoot=pk.querySelector('.pk-foot');
+let pkClosing=0;
+function pkClose(){if(!pk.open||pkClosing)return;if(noMotion()){pk.close();return;}pk.classList.add('closing');pkClosing=setTimeout(()=>{pkClosing=0;pk.classList.remove('closing');pk.close();},200);}
+function pkOpen(title,body,foot=[]){if(pkClosing){clearTimeout(pkClosing);pkClosing=0;pk.classList.remove('closing');}
+ $('pk-title').textContent=title;pkBody.replaceChildren(...body);pkFoot.replaceChildren(...foot);pkFoot.hidden=!foot.length;
+ if(!pk.open)pk.showModal();pkBody.scrollTop=0;try{tg?.BackButton?.show();}catch{}}
+pk.querySelector('.pk-x').onclick=pkClose;
+pk.addEventListener('cancel',e=>{e.preventDefault();pkClose();});
+pk.addEventListener('click',e=>{if(e.target===pk)pkClose();});
+pk.addEventListener('close',()=>{syncBack();});
+function pkSet(field,v){if(field.value===v){pkClose();return;}field.value=v;field.removeAttribute('aria-invalid');field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));tap();pkClose();}
+const fieldTitle=f=>f.dataset.pkTitle||f.closest('label')?.firstChild?.textContent?.trim()||'Выберите';
+
+// список
+function pickList(title,items,current,onPick){
+ const list=el('div','','pk-list');
+ for(const it of items){const b=el('button','','pk-opt');b.type='button';b.disabled=!!it.disabled;b.setAttribute('aria-pressed',String(it.value===current));
+  const txt=el('span','','pk-opt-text');txt.append(el('span',it.label));if(it.hint)txt.append(el('small',it.hint));b.append(txt);if(it.value===current)b.append(icon('check'));
+  b.onclick=()=>onPick(it.value);list.append(b);}
+ pkOpen(title,[list]);
+ requestAnimationFrame(()=>list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'}));}
+function openSelect(sel){const items=[...sel.options].filter(o=>!(o.value===''&&sel.required)).map(o=>({value:o.value,label:o.textContent,disabled:o.disabled}));
+ pickList(fieldTitle(sel),items,sel.value,v=>pkSet(sel,v));}
+
+// дата
+const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const iso=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const wday=new Intl.DateTimeFormat('ru-RU',{weekday:'short',timeZone:'UTC'}), dmon=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'});
+function dateText(v){if(!v)return '';const t=v===day()?'Сегодня':v===day(1)?'Завтра':wday.format(new Date(`${v}T12:00:00Z`));return `${t.charAt(0).toUpperCase()+t.slice(1)}, ${dmon.format(new Date(`${v}T12:00:00Z`))}`;}
+function openDate(inp){const min=inp.min||'', max=inp.max||'', cur=inp.value||(min>day()?min:day());let y=+cur.slice(0,4), m=+cur.slice(5,7)-1;
+ const ok=v=>(!min||v>=min)&&(!max||v<=max);
+ const quick=el('div','','pk-quick');
+ for(const [t,v] of [['Сегодня',day()],['Завтра',day(1)],['Послезавтра',day(2)]])if(ok(v)){const c=el('button',t,'chip');c.type='button';c.setAttribute('aria-pressed',String(v===inp.value));c.onclick=()=>pkSet(inp,v);quick.append(c);}
+ const head=el('div','','pk-cal-head'), name=el('b'), prev=el('button','','icon-btn'), next=el('button','','icon-btn'), grid=el('div','','pk-cal');
+ prev.type=next.type='button';prev.setAttribute('aria-label','Прошлый месяц');next.setAttribute('aria-label','Следующий месяц');prev.append(icon('left'));next.append(icon('right'));head.append(prev,name,next);
+ const draw=()=>{name.textContent=`${MONTHS[m]} ${y}`;grid.replaceChildren(...['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>el('span',d,'pk-wd')));
+  const first=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7, days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  for(let i=0;i<first;i++)grid.append(el('span'));
+  for(let d=1;d<=days;d++){const v=iso(y,m,d), b=el('button',String(d),'pk-day');b.type='button';b.disabled=!ok(v);
+   if(v===inp.value)b.setAttribute('aria-pressed','true');if(v===day())b.classList.add('today');const wd=(first+d-1)%7;if(wd>4)b.classList.add('weekend');
+   b.onclick=()=>pkSet(inp,v);grid.append(b);}
+  prev.disabled=!!min&&iso(y,m,1)<=min;next.disabled=!!max&&iso(y,m,new Date(Date.UTC(y,m+1,0)).getUTCDate())>=max;};
+ prev.onclick=()=>{m--;if(m<0){m=11;y--;}draw();};next.onclick=()=>{m++;if(m>11){m=0;y++;}draw();};draw();
+ const body=[];if(quick.childElementCount)body.push(quick);body.push(head,grid);
+ const clear=!inp.required&&inp.value?[btn('Сбросить дату','secondary',()=>pkSet(inp,''))]:[];
+ pkOpen(fieldTitle(inp),body,clear);}
+
+// время: два барабана
+const ROW=44;
+function wheel(values,current){const w=el('div','','pk-wheel');w.tabIndex=0;
+ for(const v of values){const i=el('button',v,'pk-cell');i.type='button';i.tabIndex=-1;i.onclick=()=>w.scrollTo({top:values.indexOf(v)*ROW,behavior:noMotion()?'auto':'smooth'});w.append(i);}
+ const mark=()=>{const k=Math.round(w.scrollTop/ROW);[...w.children].forEach((c,j)=>c.classList.toggle('on',j===k));};
+ let t=0;w.addEventListener('scroll',()=>{mark();clearTimeout(t);t=setTimeout(()=>{try{tg?.HapticFeedback?.selectionChanged();}catch{}},60);},{passive:true});
+ w.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();w.scrollBy({top:e.key==='ArrowDown'?ROW:-ROW});}});
+ w.value=()=>values[Math.min(values.length-1,Math.max(0,Math.round(w.scrollTop/ROW)))];
+ requestAnimationFrame(()=>{w.scrollTop=Math.max(0,values.indexOf(current))*ROW;mark();});return w;}
+function openTime(inp){const [h0,m0]=(inp.value||'09:00').split(':');
+ const H=Array.from({length:24},(_,i)=>String(i).padStart(2,'0')), M=Array.from({length:12},(_,i)=>String(i*5).padStart(2,'0'));
+ const mm=String(Math.round(+m0/5)*5%60).padStart(2,'0'), hw=wheel(H,h0), mw=wheel(M,mm);
+ const box=el('div','','pk-wheels');box.append(el('div','','pk-band'),hw,el('span',':','pk-colon'),mw);
+ pkOpen(fieldTitle(inp),[box],[btn('Готово','primary',()=>pkSet(inp,`${hw.value()}:${mw.value()}`))]);}
+
+// кнопки вместо системных полей
+function pkText(f){if(f.tagName==='SELECT'){const o=f.selectedOptions[0];return {text:o&&o.value!==''?o.textContent:(o?.textContent||'Выберите'),empty:!o||o.value===''};}
+ if(f.type==='date')return {text:f.value?dateText(f.value):'Выберите дату',empty:!f.value};
+ return {text:f.value||'Выберите время',empty:!f.value};}
+function enhance(f){if(f._pk||f.closest('.picker')||f.multiple)return;
+ const b=el('button','','pk-btn');b.type='button';const val=el('span','','pk-val');b.append(icon(f.type==='date'?'calendar':f.type==='time'?'clock':'down'),val);
+ if(f.type==='date'||f.type==='time')b.classList.add('pk-'+f.type);
+ const sync=()=>{const {text,empty}=pkText(f);val.textContent=text;b.classList.toggle('is-empty',empty);b.disabled=f.disabled;};
+ b.onclick=e=>{e.preventDefault();if(f.disabled)return;f.tagName==='SELECT'?openSelect(f):f.type==='date'?openDate(f):openTime(f);};
+ f.classList.add('pk-native');f.tabIndex=-1;f.after(b);f._pk={btn:b,sync};sync();
+ f.focus=o=>b.focus(o);f.scrollIntoView=o=>b.scrollIntoView(o);
+ f.addEventListener('change',sync);f.addEventListener('input',sync);}
+function enhanceAll(root=document){for(const f of root.querySelectorAll?.('select,input[type=date],input[type=time]')??[])enhance(f);}
+function syncPickers(root=document){for(const f of root.querySelectorAll('select,input[type=date],input[type=time]'))f._pk?.sync();}
+// код часто ставит значения напрямую (f.value=…, select.value=…) — тогда тоже обновляем подпись
+for(const P of [HTMLSelectElement.prototype,HTMLInputElement.prototype]){const d=Object.getOwnPropertyDescriptor(P,'value');
+ Object.defineProperty(P,'value',{configurable:true,enumerable:d.enumerable,get(){return d.get.call(this);},set(v){d.set.call(this,v);this._pk?.sync();}});}
+{const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex');Object.defineProperty(HTMLSelectElement.prototype,'selectedIndex',{configurable:true,get(){return d.get.call(this);},set(v){d.set.call(this,v);this._pk?.sync();}});}
+document.addEventListener('reset',e=>setTimeout(()=>syncPickers(e.target)),true);
+// поля, которые позже появляются в шторках, превращаем сразу при вставке
+new MutationObserver(ms=>{for(const m of ms){for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches?.('select,input[type=date],input[type=time]'))enhance(n);else enhanceAll(n);}
+ if(m.type==='childList'&&m.target.tagName==='SELECT')m.target._pk?.sync();}}).observe(document.body,{childList:true,subtree:true});
+enhanceAll();
+
+window.pkClose=pkClose;
 initForm();applyProfile();applyTheme();applyMode();go(home(),false);moveSliders(true);if(!state.onboarded&&!location.hash.startsWith('#shift='))showOnboarding();openFromLink();
 </script>
 </body>
